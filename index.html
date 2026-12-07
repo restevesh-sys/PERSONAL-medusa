@@ -3,6 +3,8 @@
   ============================================================
   CAD & GIS · Recursos gratuitos  -  v2.2  (07-dic-2026)
   v2.2: estilo "espacio profundo" con medusa animada, foto a la mitad, frase corta.
+  v2.8: video de KeePass silenciado (atributo muted) y BASE_APPS para apuntar
+        las carpetas de apps a otro repo cambiando una sola línea.
   v2.7: etiquetas de vista previa al compartir (og:/twitter:) con tarjeta-cad-gis.jpg.
   v2.6: se quita "Hola, soy"; Global Mapper, ArchiCAD y SketchUp; accesos prioritarios en Sobre mí; video de KeePass.
   v2.5: Herramientas de fibra y metrados como destacado principal; GeoVisor KMZ y MapaFoto; cifras reales.
@@ -770,7 +772,7 @@ footer .copy{font-size:13px;color:var(--suave)}
     <div class="eti">Seguridad digital</div>
     <h2 class="titulo">Saca tus contraseñas del navegador</h2>
     <div class="kp">
-      <video controls preload="metadata" playsinline poster="media/keepass-portada.jpg">
+      <video controls muted preload="metadata" playsinline poster="media/keepass-portada.jpg">
         <source src="media/keepass.mp4" type="video/mp4">
         Tu navegador no puede reproducir el video.
       </video>
@@ -982,6 +984,32 @@ footer .copy{font-size:13px;color:var(--suave)}
     cont.addEventListener('click', e => { const a = e.target.closest('[data-ir]'); if (a) ir(+a.dataset.ir); });
     pintar();
   })();
+</script>
+<script>
+/* =========================================================
+   ENLACES DE APPS EN OTRO REPO
+   Las carpetas copernicus/, otdr/, barro-y-galera/, tarjetas-pro/,
+   flyercraft/, flyers-oficios/ y media/ están en otro repositorio.
+   CAMBIA AQUI: pon la dirección de ese repo, terminada en /
+     ej.  "https://restevesh-sys.github.io/NOMBRE-DEL-REPO/"
+   Si lo dejas vacío "", los enlaces se quedan relativos (como antes).
+   ========================================================= */
+const BASE_APPS = "";
+(function () {
+  if (!BASE_APPS) return;
+  const relativo = v => v && !/^(https?:|#|mailto:|data:|\/\/)/i.test(v);
+  document.querySelectorAll('a[href]').forEach(a => {
+    const v = a.getAttribute('href'); if (relativo(v)) a.setAttribute('href', BASE_APPS + v);
+  });
+  document.querySelectorAll('video').forEach(vid => {
+    const p = vid.getAttribute('poster'); if (relativo(p)) vid.setAttribute('poster', BASE_APPS + p);
+    let cambio = false;
+    vid.querySelectorAll('source[src]').forEach(s => {
+      const v = s.getAttribute('src'); if (relativo(v)) { s.setAttribute('src', BASE_APPS + v); cambio = true; }
+    });
+    if (cambio) vid.load();
+  });
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  COPERNICUS MAPS  -  v2.0  (08-nov-2026)
+  Cartografia fotografica y reportes GIS. Un solo archivo HTML.
+
+  CAMBIOS v2.0 (auditoria de la v1)
+    1. Librerias desde internet (CDN) con version fija: la v1 apuntaba a la carpeta
+       "_files" de tu PC y fuera de ella NADA cargaba (pantalla congelada, PDF muerto).
+    2. Iconos: componente <Icon>. En la v1 solo salian los de la primera pantalla.
+    3. Reubicar foto en el mapa: no funcionaba (el clic leia un valor "congelado").
+    4. Fotos sin GPS: ya no se inventa una posicion al azar; quedan en MAPA_CENTRO con aviso.
+    5. Rumbo: se lee del EXIF (GPSImgDirection) en vez de numero aleatorio.
+    6. Editor: la foto ya no se deforma; reeditar parte siempre de la foto limpia.
+    7. PDF: acepta PNG, respeta proporcion, numera paginas.
+    8. ZIP: "limpias" y "estampadas" ahora son distintas (en la v1 eran la misma imagen).
+    9. Titulos y nombres de archivo se escapan antes de meterlos al globo del mapa.
+
+  MAPA DEL ARCHIVO (busca con Ctrl+F):
+    <script src=        -> librerias (lo que se descarga de internet)
+    tailwind.config     -> paleta de colores "copernicus"
+    <style>             -> estilos propios
+    CONFIGURACION       -> centro y zoom del mapa
+    function App        -> controlador principal (fotos, pestañas, filtros)
+    function MapView    -> mapa Leaflet, capas y globos
+    function CanvasEditor     -> estampado sobre la foto
+    function ExportConfigurator -> PDF y ZIP
+
+  NOTA: no guarda nada. Al recargar se pierden las fotos importadas.
+  ============================================================
+-->
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copernicus Maps — Cartografía Fotográfica &amp; Reportes GIS</title>
+
+    <!-- Tailwind (estilos por clases). Version fija. -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        copernicus: {
+                            950: '#030f1c',
+                            900: '#071d36',
+                            800: '#0d325c',
+                            600: '#1b5a9e',
+                            500: '#0284c7',
+                            400: '#38bdf8',
+                            amber: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React 18 + Babel (traduce el JSX en el navegador) -->
+    <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+
+    <!-- Leaflet (mapa) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Lucide (iconos) -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+    <!-- jsPDF (PDF), JSZip (ZIP), exifr (lee GPS/fecha/rumbo de las fotos) -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background-color: #071d36; color: #f8fafc; }
+        html, body, #root { height: 100%; }
+        .leaflet-container { width: 100%; height: 100%; z-index: 10; background: #071d36 !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #071d36; }
+        ::-webkit-scrollbar-thumb { background: #1b5a9e; border-radius: 3px; }
+        .copernicus-card { background: rgba(13, 50, 92, 0.92); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 1.75rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4); }
+        /* Globo del mapa sin el marco blanco de Leaflet */
+        .leaflet-popup-content-wrapper { background: transparent; box-shadow: none; padding: 0; }
+        .leaflet-popup-content { margin: 0; }
+        .leaflet-popup-tip { background: #030f1c; }
+        /* Aviso si alguna libreria no cargo */
+        #sin-librerias { display: none; position: fixed; inset: 0; z-index: 9999; background: #071d36; color: #fff;
+                         font: 15px system-ui; padding: 32px; line-height: 1.6; }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden">
+    <div id="root" class="h-full w-full flex flex-col"></div>
+
+    <div id="sin-librerias">
+        <h2>No se pudieron cargar las librerías</h2>
+        <p>Copernicus Maps necesita internet la primera vez que se abre. Revisa tu conexión y recarga la página.</p>
+        <p id="faltantes" style="color:#fbbf24"></p>
+    </div>
+    <script>
+        // Revisa que cada libreria exista; si falta alguna, lo dice en pantalla en vez de quedarse en blanco
+        window.addEventListener('load', function () {
+            var req = { React: window.React, ReactDOM: window.ReactDOM, Babel: window.Babel, Leaflet: window.L,
+                        Lucide: window.lucide, jsPDF: window.jspdf, JSZip: window.JSZip, exifr: window.exifr };
+            var faltan = Object.keys(req).filter(function (k) { return !req[k]; });
+            if (faltan.length) {
+                document.getElementById('faltantes').textContent = 'Faltan: ' + faltan.join(', ');
+                document.getElementById('sin-librerias').style.display = 'block';
+            }
+        });
+    </script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        // ================== CONFIGURACION (CAMBIA AQUI) ==================
+        const MAPA_CENTRO = [19.4326, -99.1332];   // [lat, lng] donde abre el mapa y donde caen las fotos SIN GPS
+        const MAPA_ZOOM   = 13;
+        // ==================================================================
+
+        // Escapa texto antes de meterlo en HTML (nombres de archivo con < > & no rompen el globo)
+        const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        // Icono Lucide: dibuja el SVG dentro de un <span> que React controla.
+        // (v1 usaba <i data-lucide> + createIcons una sola vez: los iconos de otras pantallas no aparecian)
+        function Icon({ name, className = '' }) {
+            const ref = useRef(null);
+            useEffect(() => {
+                const el = ref.current;
+                if (!el || !window.lucide) return;
+                const key = name.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('');
+                const node = window.lucide.icons[key];
+                el.innerHTML = '';
+                if (node) {
+                    const svg = window.lucide.createElement(node);
+                    svg.setAttribute('width', '100%');
+                    svg.setAttribute('height', '100%');
+                    el.appendChild(svg);
+                }
+            }, [name]);
+            return <span ref={ref} aria-hidden="true" className={`inline-block shrink-0 ${className}`}></span>;
+        }
+
+        const CopernicusLogo = () => (
+            <div className="w-10 h-10 rounded-xl bg-white/10 p-1 flex items-center justify-center border border-sky-400/40 shadow shrink-0">
+                <svg viewBox="0 0 512 512" className="w-full h-full object-contain">
+                    <circle cx="256" cy="256" r="230" fill="#0284c7" />
+                    <path d="M256 60 C150 60 60 150 60 256 C60 362 150 452 256 452 C362 452 452 362 452 256 C452 150 362 60 256 60 Z" fill="none" stroke="#38bdf8" strokeWidth="24" />
+                    <circle cx="256" cy="256" r="90" fill="#f59e0b" />
+                </svg>
+            </div>
+        );
+
+        const INSTANT_APP_TEMPLATES = [
+            { id: 'viewer', title: 'Bilddaten-Viewer', subtitle: 'Visualizador Cartográfico Principal', icon: 'map', desc: 'Mapa interactivo con visor de imágenes y metadatos GIS.' },
+            { id: 'legend', title: 'Interaktive Legende', subtitle: 'Leyenda y Capas Dinámicas', icon: 'layers', desc: 'Gestión avanzada de capas y filtrado por sectores.' },
+            { id: 'search', title: 'Zonensuche', subtitle: 'Búsqueda Espacial por Zona', icon: 'search', desc: 'Búsqueda inteligente por coordenadas, radios y sectores.' },
+            { id: 'media', title: 'Medien-Karte', subtitle: 'Mapa Multimedia Fotográfico', icon: 'image', desc: 'Fichas fotográficas con visor ampliado y geotagging.' },
+            { id: 'minimalist', title: 'Minimalist', subtitle: 'Estudio de Edición & Canvas', icon: 'sliders', desc: 'Editor interno para recorte, rotación y estampados.' },
+            { id: 'portfolio', title: 'Portfolio (Beta)', subtitle: 'Cuadrícula de Reportes', icon: 'grid', desc: 'Organización en cuadrícula para exportación masiva.' },
+            { id: 'viewer3d', title: '3D Viewer (Mature)', subtitle: 'Estudio Cartográfico Avanzado', icon: 'compass', desc: 'Visualización tridimensional y rumbos de captura.' },
+            { id: 'gallery', title: 'Kategorien-Galerie', subtitle: 'Galería por Categorías', icon: 'folder', desc: 'Clasificación automática por tipo de trabajo y estado.' }
+        ];
+
+        const DEFAULT_TEMPLATES = {
+            telecom: {
+                name: "Telecomunicaciones / Reporte Técnico",
+                fields: [
+                    { id: "siteId", label: "ID de Sitio / Torre", type: "text", required: true },
+                    { id: "sector", label: "Sector", type: "select", options: ["Norte", "Sur", "Este", "Oeste"], required: true },
+                    { id: "lat", label: "Latitud", type: "number", required: true },
+                    { id: "lng", label: "Longitud", type: "number", required: true },
+                    { id: "rumbo", label: "Rumbo (°)", type: "number" },
+                    { id: "alt", label: "Altitud (msnm)", type: "number" },
+                    { id: "fechaHora", label: "Fecha y Hora", type: "datetime", required: true },
+                    { id: "estado", label: "Estado", type: "select", options: ["Operativo", "Mantenimiento", "Crítico"], required: true },
+                    { id: "observaciones", label: "Observaciones", type: "textarea" }
+                ]
+            },
+            obra: {
+                name: "Seguimiento y Avance de Obra Civil",
+                fields: [
+                    { id: "proyecto", label: "Proyecto", type: "text", required: true },
+                    { id: "frente", label: "Frente / Tramo", type: "text", required: true },
+                    { id: "tipoTrabajo", label: "Tipo de Trabajo", type: "text", required: true },
+                    { id: "avance", label: "Avance (%)", type: "range", min: 0, max: 100, required: true },
+                    { id: "lat", label: "Latitud", type: "number" },
+                    { id: "lng", label: "Longitud", type: "number" },
+                    { id: "comentarios", label: "Comentarios", type: "textarea" }
+                ]
+            },
+            agua: {
+                name: "Agua e Infraestructura Urbana",
+                fields: [
+                    { id: "infraestructura", label: "Infraestructura", type: "select", options: ["Red Hidráulica", "Fuga", "Drenaje", "Bache"], required: true },
+                    { id: "sector", label: "Sector / Colonia", type: "text", required: true },
+                    { id: "lat", label: "Latitud", type: "number", required: true },
+                    { id: "lng", label: "Longitud", type: "number", required: true },
+                    { id: "prioridad", label: "Prioridad", type: "select", options: ["Baja", "Media", "Alta", "Urgente"], required: true },
+                    { id: "descripcion", label: "Descripción", type: "textarea", required: true }
+                ]
+            },
+            inspeccion: {
+                name: "Inspección Ambiental",
+                fields: [
+                    { id: "direccion", label: "Ubicación", type: "text", required: true },
+                    { id: "responsable", label: "Responsable", type: "text", required: true },
+                    { id: "lat", label: "Latitud", type: "number" },
+                    { id: "lng", label: "Longitud", type: "number" },
+                    { id: "estadoSalud", label: "Estado", type: "select", options: ["Saludable", "Requiere Atención", "Crítico"], required: true },
+                    { id: "observaciones", label: "Observaciones", type: "textarea" }
+                ]
+            }
+        };
+
+        const INITIAL_DEMO_PHOTOS = [
+            {
+                id: "cop-1",
+                templateKey: "telecom",
+                title: "Estación Copernicus 5G - Sector Alpha",
+                sector: "Telecomunicaciones",
+                workType: "Supervisión",
+                lat: 19.4326,
+                lng: -99.1332,
+                alt: 2240,
+                rumbo: 45,
+                date: new Date().toISOString(),
+                state: "Operativo",
+                observations: "Despliegue de nodos satelitales completado.",
+                imageUrl: generateArtisticCanvas("Copernicus 5G", "#071d36", "#0284c7")
+            },
+            {
+                id: "cop-2",
+                templateKey: "obra",
+                title: "Corredor Vial y Estructura Principal",
+                sector: "Obra Civil",
+                workType: "Avance de Obra",
+                lat: 19.4200,
+                lng: -99.1650,
+                alt: 2235,
+                rumbo: 120,
+                date: new Date(Date.now() - 3600000 * 4).toISOString(),
+                proyecto: "Ruta Metropolitana",
+                frente: "Puente Principal",
+                avance: 85,
+                comentarios: "Estructura terminada al 85%.",
+                imageUrl: generateArtisticCanvas("Obra Civil 85%", "#0d325c", "#f59e0b")
+            },
+            {
+                id: "cop-3",
+                templateKey: "agua",
+                title: "Captación y Suministro Hídrico Norte",
+                sector: "Agua y Obras Públicas",
+                workType: "Incidencia Urbana",
+                lat: 19.4500,
+                lng: -99.1250,
+                alt: 2250,
+                rumbo: 180,
+                date: new Date(Date.now() - 3600000 * 12).toISOString(),
+                infraestructura: "Red Hidráulica",
+                prioridad: "Media",
+                descripcion: "Válvula operando con presión nominal estable.",
+                imageUrl: generateArtisticCanvas("Red Hídrica Norte", "#1b5a9e", "#10b981")
+            },
+            {
+                id: "cop-4",
+                templateKey: "inspeccion",
+                title: "Monitoreo Satelital - Reserva Urbana",
+                sector: "Árboles y Áreas Verdes",
+                workType: "Recorrido",
+                lat: 19.4100,
+                lng: -99.1800,
+                alt: 2245,
+                rumbo: 270,
+                date: new Date(Date.now() - 3600000 * 24).toISOString(),
+                direccion: "Zona Protegida Sur",
+                responsable: "Dra. Elena Copernicus",
+                estadoSalud: "Saludable",
+                observaciones: "Ejemplares registrados con geoposicionamiento milimétrico.",
+                imageUrl: generateArtisticCanvas("Monitoreo Satelital", "#030f1c", "#34d399")
+            }
+        ];
+
+        function generateArtisticCanvas(text, bgHex, accentHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 800;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 1200, 800);
+            grad.addColorStop(0, bgHex);
+            grad.addColorStop(1, '#030f1c');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1200, 800);
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+            ctx.lineWidth = 1.5;
+            for(let r=100; r<1000; r+=120) {
+                ctx.beginPath();
+                ctx.arc(600, 400, r + Math.sin(r)*20, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = accentHex;
+            ctx.beginPath();
+            ctx.arc(600, 340, 100, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 48px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, 600, 355);
+
+            ctx.font = '22px system-ui, sans-serif';
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText("Copernicus Maps — Cartografía Fotográfica GIS", 600, 420);
+
+            return canvas.toDataURL('image/jpeg', 0.9);
+        }
+
+        function App() {
+            const [onboardingDone, setOnboardingDone] = useState(false);
+            const [currentTab, setCurrentTab] = useState('map');
+            const [photos, setPhotos] = useState(INITIAL_DEMO_PHOTOS);
+            const [selectedPhoto, setSelectedPhoto] = useState(null);
+            const [templates, setTemplates] = useState(DEFAULT_TEMPLATES);
+            const [logos, setLogos] = useState([]);
+            const [selectedPhotoIds, setSelectedPhotoIds] = useState(new Set(INITIAL_DEMO_PHOTOS.map(p => p.id)));
+            const [filters, setFilters] = useState({ sector: 'ALL', workType: 'ALL', search: '' });
+            const [showAllCallouts, setShowAllCallouts] = useState(true);
+
+            const [leftDrawerOpen, setLeftDrawerOpen] = useState(false);
+            const [rightSettingsOpen, setRightSettingsOpen] = useState(false);
+            const [activeInstantTemplate, setActiveInstantTemplate] = useState('viewer');
+
+            const filteredPhotos = useMemo(() => {
+                return photos.filter(p => {
+                    if (filters.sector !== 'ALL' && p.sector !== filters.sector) return false;
+                    if (filters.workType !== 'ALL' && p.workType !== filters.workType) return false;
+                    if (filters.search) {
+                        const q = filters.search.toLowerCase();
+                        const matchTitle = (p.title || '').toLowerCase().includes(q);
+                        const matchSector = (p.sector || '').toLowerCase().includes(q);
+                        const matchObs = (p.observations || p.descripcion || p.comentarios || '').toLowerCase().includes(q);
+                        if (!matchTitle && !matchSector && !matchObs) return false;
+                    }
+                    return true;
+                });
+            }, [photos, filters]);
+
+            const togglePhotoSelection = (id) => {
+                const next = new Set(selectedPhotoIds);
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                setSelectedPhotoIds(next);
+            };
+
+            const selectAllFiltered = (select) => {
+                const next = new Set(selectedPhotoIds);
+                filteredPhotos.forEach(p => {
+                    if (select) next.add(p.id);
+                    else next.delete(p.id);
+                });
+                setSelectedPhotoIds(next);
+            };
+
+            return (
+                <div className="flex flex-col h-full w-full bg-[#071d36] text-slate-100 selection:bg-sky-500 selection:text-white">
+                    {!onboardingDone && (
+                        <OnboardingModal
+                            onComplete={(configData) => {
+                                if (configData.logos) setLogos(configData.logos);
+                                if (configData.templateId) setActiveInstantTemplate(configData.templateId);
+                                setOnboardingDone(true);
+                            }}
+                            logos={logos}
+                            setLogos={setLogos}
+                        />
+                    )}
+
+                    <header className="copernicus-card px-6 py-3.5 flex items-center justify-between shrink-0 z-40 border-b border-sky-500/20 rounded-none shadow-xl">
+                        <div className="flex items-center space-x-4">
+                            <button
+                                onClick={() => setLeftDrawerOpen(true)}
+                                className="p-2.5 bg-copernicus-800 hover:bg-copernicus-600 rounded-full text-sky-400 hover:text-white transition shadow"
+                                title="Abrir Menú de Navegación"
+                            >
+                                <Icon name="menu" className="w-5 h-5" />
+                            </button>
+                            <div className="flex items-center space-x-3">
+                                <CopernicusLogo />
+                                <div>
+                                    <h1 className="text-base font-bold font-serif tracking-wide text-white">Copernicus <span className="text-sky-400 font-sans text-xs uppercase font-light">Maps</span></h1>
+                                    <p className="text-[10px] text-sky-300/80">Plantilla Activa: <span className="font-bold uppercase">{activeInstantTemplate}</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center space-x-3">
+                            <button
+                                onClick={() => {
+                                    const input = document.createElement('input');
+                                    input.type = 'file';
+                                    input.accept = 'image/*';
+                                    input.multiple = true;
+                                    input.onchange = async (e) => {
+                                        const files = Array.from(e.target.files);
+                                        const newItems = [];
+                                        let sinGPSCount = 0;
+                                        for(let file of files) {
+                                            // Sin GPS -> se coloca en MAPA_CENTRO y se marca para reubicar (v1 inventaba una posicion al azar)
+                                            let lat = MAPA_CENTRO[0];
+                                            let lng = MAPA_CENTRO[1];
+                                            let alt = null;
+                                            let date = new Date(file.lastModified || Date.now()).toISOString();
+                                            let rumbo = null;
+                                            let sinGPS = true;
+
+                                            try {
+                                                const exif = await exifr.parse(file);
+                                                if (exif && typeof exif.latitude === 'number' && typeof exif.longitude === 'number') {
+                                                    lat = exif.latitude;
+                                                    lng = exif.longitude;
+                                                    sinGPS = false;
+                                                }
+                                                if (exif && exif.GPSAltitude != null) alt = Number(exif.GPSAltitude);
+                                                if (exif && exif.GPSImgDirection != null) rumbo = Math.round(Number(exif.GPSImgDirection));
+                                                if (exif && exif.DateTimeOriginal) date = new Date(exif.DateTimeOriginal).toISOString();
+                                            } catch(err) { console.log('EXIF err', err); }
+                                            if (sinGPS) sinGPSCount++;
+
+                                            const reader = new FileReader();
+                                            const dataUrl = await new Promise(res => {
+                                                reader.onload = () => res(reader.result);
+                                                reader.readAsDataURL(file);
+                                            });
+
+                                            newItems.push({
+                                                id: 'photo-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                                                templateKey: 'telecom',
+                                                title: file.name.replace(/\.[^/.]+$/, ""),
+                                                sector: 'Telecomunicaciones',
+                                                workType: 'Supervisión',
+                                                lat, lng, alt, rumbo, date, sinGPS,
+                                                observations: sinGPS ? 'Sin GPS en la foto: usa "Reubicar" en el mapa.' : 'Captura importada con EXIF automático.',
+                                                originalUrl: dataUrl,
+                                                imageUrl: dataUrl
+                                            });
+                                        }
+                                        setPhotos(prev => [...prev, ...newItems]);
+                                        const addedIds = new Set(selectedPhotoIds);
+                                        newItems.forEach(i => addedIds.add(i.id));
+                                        setSelectedPhotoIds(addedIds);
+                                        alert(`Se importaron ${newItems.length} fotografías.` + (sinGPSCount ? `\n${sinGPSCount} sin GPS: quedaron en el centro del mapa, usa "Reubicar".` : ''));
+                                    };
+                                    input.click();
+                                }}
+                                className="bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-90 text-white font-bold px-5 py-2.5 rounded-full text-xs flex items-center shadow-lg transition"
+                            >
+                                <Icon name="camera" className="w-4 h-4 mr-2" />
+                                Importar / Capturar
+                            </button>
+
+                            <button
+                                onClick={() => setRightSettingsOpen(true)}
+                                className="p-2.5 bg-copernicus-800 hover:bg-copernicus-600 rounded-full text-sky-400 hover:text-white transition shadow"
+                                title="Configuración y Capas"
+                            >
+                                <Icon name="settings" className="w-5 h-5" />
+                            </button>
+                        </div>
+                    </header>
+
+                    <div className="flex-1 flex overflow-hidden relative">
+                        {currentTab === 'map' && (
+                            <MapView
+                                photos={filteredPhotos}
+                                allPhotos={photos}
+                                selectedPhoto={selectedPhoto}
+                                setSelectedPhoto={setSelectedPhoto}
+                                showAllCallouts={showAllCallouts}
+                                setShowAllCallouts={setShowAllCallouts}
+                                filters={filters}
+                                setFilters={setFilters}
+                                onOpenEditor={(photo) => {
+                                    setSelectedPhoto(photo);
+                                    setCurrentTab('editor');
+                                }}
+                                onUpdatePhotoLocation={(id, lat, lng) => {
+                                    setPhotos(prev => prev.map(p => p.id === id ? {...p, lat, lng, sinGPS: false} : p));
+                                }}
+                            />
+                        )}
+
+                        {currentTab === 'gallery' && (
+                            <GalleryView
+                                photos={filteredPhotos}
+                                allPhotosCount={photos.length}
+                                selectedPhotoIds={selectedPhotoIds}
+                                togglePhotoSelection={togglePhotoSelection}
+                                selectAllFiltered={selectAllFiltered}
+                                filters={filters}
+                                setFilters={setFilters}
+                                onEditPhoto={(photo) => {
+                                    setSelectedPhoto(photo);
+                                    setCurrentTab('editor');
+                                }}
+                                onDeletePhoto={(id) => {
+                                    setPhotos(photos.filter(p => p.id !== id));
+                                    const next = new Set(selectedPhotoIds);
+                                    next.delete(id);
+                                    setSelectedPhotoIds(next);
+                                }}
+                            />
+                        )}
+
+                        {currentTab === 'templates' && (
+                            <TemplateManager
+                                templates={templates}
+                                setTemplates={setTemplates}
+                            />
+                        )}
+
+                        {currentTab === 'editor' && (
+                            <CanvasEditor
+                                photo={selectedPhoto || photos[0]}
+                                logos={logos}
+                                onSave={(updated) => {
+                                    setPhotos(prev => prev.map(p => p.id === updated.id ? updated : p));
+                                    setSelectedPhoto(updated);
+                                    alert("Fotografía y composición guardadas con éxito.");
+                                }}
+                                onBack={() => setCurrentTab('map')}
+                            />
+                        )}
+
+                        {currentTab === 'export' && (
+                            <ExportConfigurator
+                                photos={photos.filter(p => selectedPhotoIds.has(p.id))}
+                                allPhotos={photos}
+                                logos={logos}
+                            />
+                        )}
+
+                        {leftDrawerOpen && (
+                            <div className="absolute inset-0 z-50 flex">
+                                <div className="w-80 copernicus-card h-full p-6 flex flex-col space-y-6 shadow-2xl border-r border-sky-500/30 overflow-y-auto rounded-none">
+                                    <div className="flex items-center justify-between pb-4 border-b border-sky-500/20">
+                                        <div className="flex items-center space-x-3">
+                                            <CopernicusLogo />
+                                            <h3 className="font-bold text-white font-serif text-base">Copernicus Maps</h3>
+                                        </div>
+                                        <button onClick={() => setLeftDrawerOpen(false)} className="p-2 text-slate-400 hover:text-white rounded-full">✕</button>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <DrawerNavLink active={currentTab === 'map'} onClick={() => { setCurrentTab('map'); setLeftDrawerOpen(false); }} icon="map" label="Mapa Interactivo" />
+                                        <DrawerNavLink active={currentTab === 'gallery'} onClick={() => { setCurrentTab('gallery'); setLeftDrawerOpen(false); }} icon="image" label={`Galería (${photos.length})`} />
+                                        <DrawerNavLink active={currentTab === 'templates'} onClick={() => { setCurrentTab('templates'); setLeftDrawerOpen(false); }} icon="file-text" label="Plantillas GIS" />
+                                        <DrawerNavLink active={currentTab === 'export'} onClick={() => { setCurrentTab('export'); setLeftDrawerOpen(false); }} icon="download" label="Módulo de Exportación" />
+                                    </div>
+
+                                    <div className="pt-6 border-t border-sky-500/20 space-y-3">
+                                        <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Plantilla Instant App Activa</h4>
+                                        <div className="bg-copernicus-950 p-3.5 rounded-2xl border border-sky-500/30 text-xs">
+                                            <div className="font-bold text-white mb-1">{INSTANT_APP_TEMPLATES.find(t => t.id === activeInstantTemplate)?.title}</div>
+                                            <div className="text-slate-400">{INSTANT_APP_TEMPLATES.find(t => t.id === activeInstantTemplate)?.subtitle}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex-1 bg-slate-950/60 backdrop-blur-sm" onClick={() => setLeftDrawerOpen(false)}></div>
+                            </div>
+                        )}
+
+                        {rightSettingsOpen && (
+                            <div className="absolute inset-0 z-50 flex justify-end">
+                                <div className="flex-1 bg-slate-950/60 backdrop-blur-sm" onClick={() => setRightSettingsOpen(false)}></div>
+                                <div className="w-80 copernicus-card h-full p-6 flex flex-col space-y-6 shadow-2xl border-l border-sky-500/30 overflow-y-auto rounded-none">
+                                    <div className="flex items-center justify-between pb-4 border-b border-sky-500/20">
+                                        <div className="flex items-center space-x-3">
+                                            <div className="bg-sky-600 p-2 rounded-xl text-white">
+                                                <Icon name="settings" className="w-5 h-5" />
+                                            </div>
+                                            <h3 className="font-bold text-white font-serif text-base">Configuración & Capas</h3>
+                                        </div>
+                                        <button onClick={() => setRightSettingsOpen(false)} className="p-2 text-slate-400 hover:text-white rounded-full">✕</button>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Visualización de Globos</h4>
+                                        <label className="flex items-center justify-between cursor-pointer bg-copernicus-950 p-3 rounded-2xl border border-sky-500/20">
+                                            <span className="text-xs text-slate-200 font-bold">Mostrar Globos Fotográficos</span>
+                                            <input
+                                                type="checkbox"
+                                                checked={showAllCallouts}
+                                                onChange={e => setShowAllCallouts(e.target.checked)}
+                                                className="rounded-full border-sky-500 bg-copernicus-900 text-sky-500"
+                                            />
+                                        </label>
+                                    </div>
+
+                                    <div className="space-y-4 pt-4 border-t border-sky-500/20">
+                                        <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Estadísticas del Proyecto</h4>
+                                        <div className="bg-copernicus-950 p-4 rounded-2xl border border-sky-500/20 space-y-2 text-xs">
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-400">Total Fotos:</span>
+                                                <span className="font-bold text-white">{photos.length}</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-400">Seleccionadas Export:</span>
+                                                <span className="font-bold text-sky-400">{selectedPhotoIds.size}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function OnboardingModal({ onComplete, logos, setLogos }) {
+            const [step, setStep] = useState(1);
+            const [selectedTemplateId, setSelectedTemplateId] = useState('viewer');
+            const [selectedSector, setSelectedSector] = useState('Telecomunicaciones');
+
+            const handleLogoUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    setLogos(prev => [...prev, { id: 'logo-' + Date.now(), name: file.name, dataUrl: reader.result }]);
+                };
+                reader.readAsDataURL(file);
+            };
+
+            return (
+                <div className="fixed inset-0 bg-[#030f1c]/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+                    <div className="copernicus-card rounded-3xl max-w-4xl w-full p-8 shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto border border-sky-500/30">
+                        <div className="flex items-center justify-between pb-6 border-b border-sky-500/20">
+                            <div className="flex items-center space-x-4">
+                                <CopernicusLogo />
+                                <div>
+                                    <h2 className="text-xl font-bold font-serif text-white">Copernicus Maps — Selector de Plantillas (Instant Apps)</h2>
+                                    <p className="text-xs text-sky-400 font-medium">Paso {step} de 2 • Elija su plantilla de visualización cartográfica</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="py-6 flex-1 space-y-6">
+                            {step === 1 && (
+                                <div className="space-y-4">
+                                    <h3 className="text-lg font-bold text-white font-serif">1. Seleccione la Plantilla de Reporte e Interfaz GIS</h3>
+                                    <p className="text-xs text-slate-300 leading-relaxed">
+                                        Inspirado en ArcGIS Instant Apps: elija la distribución ideal para su levantamiento fotográfico y cartográfico en campo.
+                                    </p>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-3">
+                                        {INSTANT_APP_TEMPLATES.map(tpl => {
+                                            const isSelected = selectedTemplateId === tpl.id;
+                                            return (
+                                                <div
+                                                    key={tpl.id}
+                                                    onClick={() => setSelectedTemplateId(tpl.id)}
+                                                    className={`p-4 rounded-2xl border cursor-pointer transition flex flex-col justify-between space-y-3 ${isSelected ? 'bg-sky-950/80 border-sky-500 ring-2 ring-sky-500/30 shadow-xl' : 'bg-copernicus-950/60 border-sky-500/20 hover:border-sky-500/50'}`}
+                                                >
+                                                    <div className="flex items-center justify-between">
+                                                        <div className={`p-2.5 rounded-xl ${isSelected ? 'bg-sky-600 text-white' : 'bg-copernicus-900 text-sky-400'}`}>
+                                                            <Icon name={tpl.icon} className="w-5 h-5" />
+                                                        </div>
+                                                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-sky-500 text-white' : 'bg-copernicus-900 text-slate-400'}`}>
+                                                            {isSelected ? 'Seleccionada' : 'Plantilla'}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="font-bold text-white text-sm">{tpl.title}</h4>
+                                                        <p className="text-[11px] text-sky-300 font-medium">{tpl.subtitle}</p>
+                                                        <p className="text-[10px] text-slate-400 mt-1 line-clamp-2">{tpl.desc}</p>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 2 && (
+                                <div className="space-y-4">
+                                    <h3 className="text-lg font-bold text-white font-serif">2. Configuración de Sector e Identidad Visual</h3>
+                                    <div>
+                                        <label className="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-2">Sector Principal de Trabajo</label>
+                                        <select
+                                            value={selectedSector}
+                                            onChange={e => setSelectedSector(e.target.value)}
+                                            className="w-full bg-copernicus-950 border border-sky-500/30 rounded-full px-5 py-3 text-xs text-white font-medium focus:outline-none focus:border-sky-500"
+                                        >
+                                            <option>Telecomunicaciones</option>
+                                            <option>Obra Civil y Construcción</option>
+                                            <option>Agua y Obras Públicas</option>
+                                            <option>Inspección y Medio Ambiente</option>
+                                            <option>Árboles y Áreas Verdes</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-bold text-sky-400 uppercase tracking-wider mb-2">Logotipo Institucional (PNG/JPG)</label>
+                                        <label className="border-2 border-dashed border-sky-500/30 hover:border-sky-500 rounded-3xl p-5 flex flex-col items-center justify-center cursor-pointer bg-copernicus-950/40 transition">
+                                            <Icon name="upload" className="w-6 h-6 text-sky-400 mb-1" />
+                                            <span className="text-xs font-semibold text-slate-200">Cargar Logotipo del Proyecto</span>
+                                            <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                                        </label>
+                                        {logos.length > 0 && (
+                                            <div className="flex gap-2 mt-3 flex-wrap">
+                                                {logos.map(l => (
+                                                    <div key={l.id} className="bg-copernicus-950 border border-sky-500/30 px-3.5 py-1.5 rounded-full flex items-center space-x-2 shadow-sm">
+                                                        <img src={l.dataUrl} className="w-5 h-5 object-contain rounded bg-white" />
+                                                        <span className="text-xs truncate max-w-[120px] font-semibold text-slate-200">{l.name}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex justify-between pt-6 border-t border-sky-500/20">
+                            {step > 1 ? (
+                                <button onClick={() => setStep(step - 1)} className="px-6 py-2.5 bg-copernicus-900 hover:bg-copernicus-800 text-slate-300 rounded-full text-xs font-bold transition">
+                                    Anterior
+                                </button>
+                            ) : <div></div>}
+
+                            {step === 1 ? (
+                                <button onClick={() => setStep(2)} className="px-7 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-full text-xs transition shadow-md flex items-center">
+                                    Siguiente (Configurar Sector)
+                                    <Icon name="arrow-right" className="w-4 h-4 ml-1.5" />
+                                </button>
+                            ) : (
+                                <button onClick={() => onComplete({ logos, templateId: selectedTemplateId })} className="px-7 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-full text-xs shadow-lg transition flex items-center">
+                                    Iniciar Copernicus Maps
+                                    <Icon name="check" className="w-4 h-4 ml-1.5" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- MAP VIEW COMPONENT ---
+        function MapView({ photos, allPhotos, selectedPhoto, setSelectedPhoto, showAllCallouts, setShowAllCallouts, filters, setFilters, onOpenEditor, onUpdatePhotoLocation }) {
+            const mapRef = useRef(null);
+            const mapInstanceRef = useRef(null);
+            const markersRef = useRef({});
+            const [mapStyle, setMapStyle] = useState('osm');
+            const [relocatingId, setRelocatingId] = useState(null);
+            // Refs: el clic del mapa se registra UNA vez; con refs siempre lee el valor actual.
+            // (v1 leia relocatingId "congelado" en null y Reubicar nunca funcionaba)
+            const relocatingRef = useRef(null);
+            const onUpdateRef = useRef(onUpdatePhotoLocation);
+            onUpdateRef.current = onUpdatePhotoLocation;
+
+            useEffect(() => {
+                if (!mapInstanceRef.current) {
+                    const map = L.map(mapRef.current, {
+                        center: MAPA_CENTRO,
+                        zoom: MAPA_ZOOM,
+                        zoomControl: false
+                    });
+
+                    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+                    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+                    const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenTopoMap' });
+                    const esriLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' });
+                    const googleRoadLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: '&copy; Google Roadmap' });
+                    const googleHybridLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: '&copy; Google Hybrid' });
+
+                    osmLayer.addTo(map);
+                    mapInstanceRef.current = { map, osmLayer, topoLayer, esriLayer, googleRoadLayer, googleHybridLayer };
+
+                    map.on('click', (e) => {
+                        if (relocatingRef.current) {
+                            onUpdateRef.current(relocatingRef.current, e.latlng.lat, e.latlng.lng);
+                            relocatingRef.current = null;
+                            setRelocatingId(null);
+                        }
+                    });
+                    }
+                    return () => {   // al salir de la pestaña Mapa se destruye limpio
+                        if (mapInstanceRef.current) { mapInstanceRef.current.map.remove(); mapInstanceRef.current = null; }
+                    };
+                    }, []);
+
+            useEffect(() => {
+                if (!mapInstanceRef.current) return;
+                const { map, osmLayer, topoLayer, esriLayer, googleRoadLayer, googleHybridLayer } = mapInstanceRef.current;
+                [osmLayer, topoLayer, esriLayer, googleRoadLayer, googleHybridLayer].forEach(l => {
+                    if (map.hasLayer(l)) map.removeLayer(l);
+                });
+
+                if (mapStyle === 'osm') osmLayer.addTo(map);
+                else if (mapStyle === 'topo') topoLayer.addTo(map);
+                else if (mapStyle === 'esri') esriLayer.addTo(map);
+                else if (mapStyle === 'googleRoad') googleRoadLayer.addTo(map);
+                else if (mapStyle === 'googleHybrid') googleHybridLayer.addTo(map);
+            }, [mapStyle]);
+
+            useEffect(() => {
+                if (!mapInstanceRef.current) return;
+                const { map } = mapInstanceRef.current;
+
+                Object.values(markersRef.current).forEach(m => map.removeLayer(m));
+                markersRef.current = {};
+
+                if (!showAllCallouts) return;
+
+                photos.forEach((photo, idx) => {
+                    if (!photo.lat || !photo.lng) return;
+
+                    const isSelected = selectedPhoto && selectedPhoto.id === photo.id;
+                    const iconHtml = `
+                        <div class="relative group cursor-pointer flex flex-col items-center">
+                            <div class="w-24 h-24 rounded-2xl border-4 ${isSelected ? 'border-sky-500 scale-110 shadow-2xl ring-4 ring-sky-500/40' : 'border-white shadow-xl'} bg-copernicus-950 overflow-hidden flex items-center justify-center transition transform">
+                                <img src="${photo.imageUrl}" class="w-full h-full object-cover" />
+                            </div>
+                            <span class="mt-1 bg-copernicus-900 text-sky-400 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-md border border-sky-500/40">
+                                #${idx + 1} • ${esc(photo.sector.substring(0, 10))}${photo.sinGPS ? ' ⚠' : ''}
+                            </span>
+                        </div>
+                    `;
+
+                    const customIcon = L.divIcon({
+                        className: 'copernicus-giant-callout-marker',
+                        html: iconHtml,
+                        iconSize: [100, 110],
+                        iconAnchor: [50, 55]
+                    });
+
+                    const marker = L.marker([photo.lat, photo.lng], { icon: customIcon }).addTo(map);
+
+                    const popupContent = `
+                        <div class="p-3 w-72 text-slate-100 font-sans bg-copernicus-950 rounded-2xl border border-sky-500/30 shadow-2xl">
+                            <img src="${photo.imageUrl}" class="w-full h-40 object-cover rounded-xl mb-2.5 shadow-md border border-sky-500/20" />
+                            <div class="text-[10px] font-bold text-sky-400 uppercase tracking-wide mb-0.5">${esc(photo.sector)}</div>
+                            <div class="text-sm font-bold text-white leading-snug mb-1">${esc(photo.title)}</div>
+                            ${photo.sinGPS ? '<div class="text-[11px] font-bold text-amber-400 mb-1">⚠ Sin GPS: usa Reubicar</div>' : ''}
+                            <div class="text-[11px] text-slate-300 mb-3 space-y-0.5 font-mono">
+                                <div><strong>Lat/Lng:</strong> ${photo.lat.toFixed(4)}, ${photo.lng.toFixed(4)}</div>
+                                <div><strong>Fecha:</strong> ${new Date(photo.date).toLocaleDateString()}</div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="window.dispatchEvent(new CustomEvent('edit-photo', {detail: '${photo.id}'}))" class="flex-1 bg-sky-600 text-white font-bold text-xs py-2.5 rounded-full text-center hover:bg-sky-500 shadow">Editar Foto</button>
+                                <button onclick="window.dispatchEvent(new CustomEvent('relocate-photo', {detail: '${photo.id}'}))" class="bg-copernicus-900 text-sky-400 text-xs px-3.5 py-2.5 rounded-full font-bold hover:bg-copernicus-800 shadow">Reubicar</button>
+                            </div>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupContent);
+                    markersRef.current[photo.id] = marker;
+                });
+            }, [photos, selectedPhoto, showAllCallouts]);
+
+            useEffect(() => {
+                const handleEdit = (e) => {
+                    const p = allPhotos.find(x => x.id === e.detail);
+                    if (p) onOpenEditor(p);
+                };
+                const handleRelocate = (e) => {
+                    relocatingRef.current = e.detail;
+                    setRelocatingId(e.detail);
+                    if (mapInstanceRef.current) mapInstanceRef.current.map.closePopup();
+                };
+                window.addEventListener('edit-photo', handleEdit);
+                window.addEventListener('relocate-photo', handleRelocate);
+                return () => {
+                    window.removeEventListener('edit-photo', handleEdit);
+                    window.removeEventListener('relocate-photo', handleRelocate);
+                };
+            }, [allPhotos]);
+
+            return (
+                <div className="flex-1 flex flex-col lg:flex-row relative h-full overflow-hidden">
+                    <div className="w-full lg:w-96 copernicus-card border-r border-sky-500/20 flex flex-col h-full z-20 shrink-0 shadow-2xl rounded-none">
+                        <div className="p-5 border-b border-sky-500/20 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <h3 className="font-bold text-white text-sm flex items-center font-serif">
+                                    <Icon name="filter" className="w-4 h-4 mr-2 text-sky-400" />
+                                    Filtros Geográficos
+                                </h3>
+                                <span className="text-xs bg-sky-500/20 text-sky-300 px-3 py-0.5 rounded-full font-bold border border-sky-500/30">
+                                    {photos.length} registros
+                                </span>
+                            </div>
+
+                            <div className="relative">
+                                <Icon name="search" className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                                <input
+                                    type="text"
+                                    placeholder="Buscar por título, sector u observación..."
+                                    value={filters.search}
+                                    onChange={e => setFilters({...filters, search: e.target.value})}
+                                    className="w-full bg-copernicus-950 border border-sky-500/30 rounded-full pl-10 pr-4 py-2.5 text-xs text-white font-medium focus:outline-none focus:border-sky-500 shadow-inner"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label className="block text-[10px] font-bold text-sky-400 uppercase mb-1">Sector</label>
+                                    <select
+                                        value={filters.sector}
+                                        onChange={e => setFilters({...filters, sector: e.target.value})}
+                                        className="w-full bg-copernicus-950 border border-sky-500/30 rounded-full px-3 py-2 text-xs text-white font-medium"
+                                    >
+                                        <option value="ALL">Todos</option>
+                                        <option value="Telecomunicaciones">Telecomunicaciones</option>
+                                        <option value="Obra Civil">Obra Civil</option>
+                                        <option value="Agua y Obras Públicas">Agua</option>
+                                        <option value="Árboles y Áreas Verdes">Áreas Verdes</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold text-sky-400 uppercase mb-1">Trabajo</label>
+                                    <select
+                                        value={filters.workType}
+                                        onChange={e => setFilters({...filters, workType: e.target.value})}
+                                        className="w-full bg-copernicus-950 border border-sky-500/30 rounded-full px-3 py-2 text-xs text-white font-medium"
+                                    >
+                                        <option value="ALL">Todos</option>
+                                        <option value="Supervisión">Supervisión</option>
+                                        <option value="Avance de Obra">Avance de Obra</option>
+                                        <option value="Incidencia Urbana">Incidencia</option>
+                                        <option value="Recorrido">Recorrido</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+                            {photos.map((photo, idx) => (
+                                <div
+                                    key={photo.id}
+                                    onClick={() => {
+                                        setSelectedPhoto(photo);
+                                        if (mapInstanceRef.current && photo.lat && photo.lng) {
+                                            mapInstanceRef.current.map.setView([photo.lat, photo.lng], 16);
+                                        }
+                                    }}
+                                    className={`bg-copernicus-950/80 border rounded-2xl p-3 flex items-center space-x-3 cursor-pointer transition shadow-sm ${selectedPhoto?.id === photo.id ? 'border-sky-500 ring-2 ring-sky-500/30 bg-copernicus-900 shadow-xl' : 'border-sky-500/20 hover:border-sky-500/50'}`}
+                                >
+                                    <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-copernicus-900 border border-sky-500/30">
+                                        <img src={photo.imageUrl} className="w-full h-full object-cover" />
+                                        <span className="absolute bottom-0.5 right-0.5 bg-copernicus-950 text-sky-400 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                                            #{idx + 1}
+                                        </span>
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-[10px] font-bold text-sky-400 truncate uppercase">{photo.sector}</div>
+                                        <div className="text-xs font-bold text-white truncate">{photo.title}</div>
+                                        <div className="text-[10px] text-slate-400 mt-0.5 font-mono">
+                                            {photo.lat.toFixed(4)}, {photo.lng.toFixed(4)}
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onOpenEditor(photo); }}
+                                        className="p-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-full transition shadow"
+                                    >
+                                        <Icon name="edit-3" className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex-1 h-full relative">
+                    <div ref={mapRef} className={`w-full h-full ${relocatingId ? 'cursor-crosshair' : ''}`}></div>
+
+                    {relocatingId && (
+                        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-amber-500 text-copernicus-950 font-bold text-xs px-5 py-3 rounded-full shadow-2xl flex items-center gap-3">
+                            Haz clic en el mapa para colocar la foto
+                            <button onClick={() => { relocatingRef.current = null; setRelocatingId(null); }} className="bg-copernicus-950 text-white px-3 py-1 rounded-full">Cancelar</button>
+                        </div>
+                    )}
+
+                        <div className="absolute top-4 right-4 z-20 copernicus-card rounded-full p-1.5 flex flex-wrap gap-1 shadow-2xl border border-sky-500/30">
+                            <button onClick={() => setMapStyle('osm')} className={`px-4 py-2 rounded-full text-xs font-bold transition ${mapStyle === 'osm' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:text-white'}`}>
+                                OpenStreetMap
+                            </button>
+                            <button onClick={() => setMapStyle('topo')} className={`px-4 py-2 rounded-full text-xs font-bold transition ${mapStyle === 'topo' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:text-white'}`}>
+                                Topográfico
+                            </button>
+                            <button onClick={() => setMapStyle('googleRoad')} className={`px-4 py-2 rounded-full text-xs font-bold transition ${mapStyle === 'googleRoad' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:text-white'}`}>
+                                Google Calles
+                            </button>
+                            <button onClick={() => setMapStyle('googleHybrid')} className={`px-4 py-2 rounded-full text-xs font-bold transition ${mapStyle === 'googleHybrid' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:text-white'}`}>
+                                Google Híbrido
+                            </button>
+                            <button onClick={() => setMapStyle('esri')} className={`px-4 py-2 rounded-full text-xs font-bold transition ${mapStyle === 'esri' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:text-white'}`}>
+                                Satélite Esri
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- GALLERY VIEW COMPONENT ---
+        function GalleryView({ photos, allPhotosCount, selectedPhotoIds, togglePhotoSelection, selectAllFiltered, filters, setFilters, onEditPhoto, onDeletePhoto }) {
+            const allSelected = photos.length > 0 && photos.every(p => selectedPhotoIds.has(p.id));
+
+            return (
+                <div className="flex-1 flex flex-col bg-[#071d36] overflow-y-auto p-8">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-sky-500/20 gap-4">
+                        <div>
+                            <h2 className="text-2xl font-bold font-serif text-white flex items-center">
+                                <Icon name="image" className="w-6 h-6 mr-3 text-sky-400" />
+                                Galería Fotográfica ({photos.length} de {allPhotosCount})
+                            </h2>
+                            <p className="text-xs text-sky-300 mt-1 font-medium">Selecciona las evidencias para tu reporte cartográfico.</p>
+                        </div>
+                        <button
+                            onClick={() => selectAllFiltered(!allSelected)}
+                            className="px-6 py-3 bg-sky-600 hover:bg-sky-500 text-white rounded-full text-xs font-bold shadow-md transition"
+                        >
+                            {allSelected ? 'Deseleccionar Todas' : 'Seleccionar Todas Filtradas'}
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 py-6">
+                        {photos.map(photo => {
+                            const isSelected = selectedPhotoIds.has(photo.id);
+                            return (
+                                <div key={photo.id} className={`copernicus-card rounded-3xl overflow-hidden flex flex-col transition border ${isSelected ? 'border-sky-500 ring-2 ring-sky-500/30 shadow-2xl' : 'border-sky-500/20'}`}>
+                                    <div className="relative h-48 bg-copernicus-950">
+                                        <img src={photo.imageUrl} className="w-full h-full object-cover" />
+                                        <div className="absolute top-3 left-3">
+                                            <input
+                                                type="checkbox"
+                                                checked={isSelected}
+                                                onChange={() => togglePhotoSelection(photo.id)}
+                                                className="w-5 h-5 rounded-full border-sky-500 bg-copernicus-950 text-sky-600 focus:ring-0 cursor-pointer shadow"
+                                            />
+                                        </div>
+                                        <div className="absolute top-3 right-3 bg-copernicus-950/90 backdrop-blur text-sky-400 text-[10px] font-bold px-3 py-1 rounded-full uppercase border border-sky-500/30 shadow">
+                                            {photo.sector}
+                                        </div>
+                                    </div>
+                                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                        <div>
+                                            <h3 className="font-bold text-white text-sm line-clamp-1 font-serif">{photo.title}</h3>
+                                            <p className="text-xs text-slate-300 line-clamp-2 mt-1">{photo.observations || photo.descripcion || photo.comentarios || 'Sin observaciones.'}</p>
+                                        </div>
+                                        <div className="space-y-1.5 pt-3 border-t border-sky-500/20 text-[11px] text-slate-400 font-mono">
+                                            <div className="flex justify-between">
+                                                <span>GPS:</span>
+                                                <span className="text-sky-400 font-bold">{photo.lat.toFixed(4)}, {photo.lng.toFixed(4)}</span>
+                                            </div>
+                                            <div className="flex justify-between">
+                                                <span>Fecha:</span>
+                                                <span className="text-slate-300">{new Date(photo.date).toLocaleDateString()}</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex space-x-2 pt-1">
+                                            <button
+                                                onClick={() => onEditPhoto(photo)}
+                                                className="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs py-3 rounded-full flex items-center justify-center transition shadow"
+                                            >
+                                                <Icon name="edit-3" className="w-3.5 h-3.5 mr-1.5" />
+                                                Editar / Estampar
+                                            </button>
+                                            <button
+                                                onClick={() => onDeletePhoto(photo.id)}
+                                                className="p-3 bg-copernicus-900 hover:bg-red-600 text-slate-300 hover:text-white rounded-full transition shadow"
+                                            >
+                                                <Icon name="trash-2" className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        // --- TEMPLATE MANAGER COMPONENT ---
+        function TemplateManager({ templates, setTemplates }) {
+            const [activeKey, setActiveKey] = useState('telecom');
+            const [editingTemplate, setEditingTemplate] = useState(null);
+            const activeTpl = templates[activeKey];
+
+            return (
+                <div className="flex-1 flex flex-col bg-[#071d36] overflow-y-auto p-8">
+                    <div className="pb-6 border-b border-sky-500/20">
+                        <h2 className="text-2xl font-bold font-serif text-white flex items-center">
+                            <Icon name="file-text" className="w-6 h-6 mr-3 text-sky-400" />
+                            Gestor de Plantillas de Formularios GIS
+                        </h2>
+                        <p className="text-xs text-sky-300 mt-1 font-medium">Configura y personaliza los campos dinámicos de cada sector industrial.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 py-6">
+                        <div className="space-y-3">
+                            {Object.entries(templates).map(([key, tpl]) => (
+                                <button
+                                    key={key}
+                                    onClick={() => setActiveKey(key)}
+                                    className={`w-full text-left p-4 rounded-3xl border flex items-center justify-between transition ${activeKey === key ? 'bg-copernicus-900 border-sky-500 text-white shadow-xl' : 'copernicus-card border-sky-500/20 text-slate-300 hover:bg-copernicus-900/40'}`}
+                                >
+                                    <div>
+                                        <div className={`text-[10px] font-bold uppercase tracking-wider ${activeKey === key ? 'text-sky-400' : 'text-slate-400'}`}>{key}</div>
+                                        <div className="text-sm font-bold mt-0.5 font-serif">{tpl.name}</div>
+                                    </div>
+                                    <Icon name="chevron-right" className="w-4 h-4 text-sky-400" />
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="lg:col-span-3 copernicus-card rounded-3xl p-8 flex flex-col shadow-2xl border border-sky-500/20">
+                            <div className="flex items-center justify-between pb-6 border-b border-sky-500/20">
+                                <div>
+                                    <span className="text-xs bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full font-bold uppercase border border-sky-500/30">{activeKey}</span>
+                                    <h3 className="text-xl font-bold text-white mt-2 font-serif">{activeTpl.name}</h3>
+                                </div>
+                                <button
+                                    onClick={() => setEditingTemplate(JSON.parse(JSON.stringify(activeTpl)))}
+                                    className="px-6 py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-full text-xs flex items-center shadow transition"
+                                >
+                                    <Icon name="edit" className="w-4 h-4 mr-1.5" />
+                                    Editar Plantilla
+                                </button>
+                            </div>
+
+                            <div className="py-6 space-y-4">
+                                <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Campos del Formulario:</h4>
+                                <div className="space-y-3">
+                                    {activeTpl.fields.map((field, idx) => (
+                                        <div key={idx} className="bg-copernicus-950 border border-sky-500/20 p-4 rounded-2xl flex items-center justify-between shadow-sm">
+                                            <div className="flex items-center space-x-3">
+                                                <span className="text-xs bg-copernicus-900 text-sky-400 px-3 py-1 rounded-full font-mono font-bold border border-sky-500/30">#{idx + 1}</span>
+                                                <div>
+                                                    <div className="text-sm font-bold text-white">{field.label}</div>
+                                                    <div className="text-xs text-slate-400">Tipo: <span className="text-sky-400 font-bold">{field.type}</span> {field.required && '• (Requerido)'}</div>
+                                                </div>
+                                            </div>
+                                            {field.options && (
+                                                <div className="text-xs text-slate-300 bg-copernicus-900 px-3 py-1.5 rounded-full border border-sky-500/30 font-medium">
+                                                    Opciones: {field.options.join(', ')}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {editingTemplate && (
+                        <div className="fixed inset-0 bg-[#030f1c]/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+                            <div className="copernicus-card rounded-3xl max-w-xl w-full p-8 shadow-2xl flex flex-col max-h-[90vh] border border-sky-500/30">
+                                <h3 className="text-lg font-bold text-white font-serif pb-4 border-b border-sky-500/20">Editando Plantilla: {editingTemplate.name}</h3>
+                                <div className="py-4 flex-1 overflow-y-auto space-y-3">
+                                    {editingTemplate.fields.map((f, i) => (
+                                        <div key={i} className="bg-copernicus-950 p-3.5 rounded-2xl border border-sky-500/30 flex items-center space-x-3 shadow-sm">
+                                            <input
+                                                type="text"
+                                                value={f.label}
+                                                onChange={e => {
+                                                    const updated = {...editingTemplate};
+                                                    updated.fields[i].label = e.target.value;
+                                                    setEditingTemplate(updated);
+                                                }}
+                                                className="flex-1 bg-copernicus-900 border border-sky-500/30 rounded-full px-4 py-2 text-xs text-white font-medium shadow-inner"
+                                            />
+                                            <span className="text-xs text-sky-400 bg-copernicus-900 px-3 py-1.5 rounded-full font-mono font-bold border border-sky-500/30">{f.type}</span>
+                                            <button
+                                                onClick={() => {
+                                                    const updated = {...editingTemplate};
+                                                    updated.fields.splice(i, 1);
+                                                    setEditingTemplate(updated);
+                                                }}
+                                                className="text-red-400 font-bold px-2"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                    ))}
+                                    <button
+                                        onClick={() => {
+                                            const updated = {...editingTemplate};
+                                            updated.fields.push({ id: 'field_' + Date.now(), label: 'Nuevo Campo', type: 'text' });
+                                            setEditingTemplate(updated);
+                                        }}
+                                        className="w-full py-3.5 bg-copernicus-950 hover:bg-copernicus-900 text-sky-400 text-xs font-bold rounded-full border border-dashed border-sky-500/40 transition shadow-sm"
+                                    >
+                                        + Agregar Nuevo Campo
+                                    </button>
+                                </div>
+                                <div className="flex justify-end space-x-3 pt-6 border-t border-sky-500/20">
+                                    <button onClick={() => setEditingTemplate(null)} className="px-6 py-2.5 bg-copernicus-900 text-slate-300 rounded-full text-xs font-bold">Cancelar</button>
+                                    <button onClick={() => {
+                                        setTemplates({...templates, [activeKey]: editingTemplate});
+                                        setEditingTemplate(null);
+                                        alert("Plantilla actualizada.");
+                                    }} className="px-6 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-full text-xs shadow">Guardar Cambios</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // --- CANVAS EDITOR & STAMPING COMPONENT ---
+        function CanvasEditor({ photo, logos, onSave, onBack }) {
+            const [currentPhoto, setCurrentPhoto] = useState(photo);
+            const [rotation, setRotation] = useState(0);
+            const [brightness, setBrightness] = useState(100);
+            const [contrast, setContrast] = useState(100);
+            const [stampConfig, setStampConfig] = useState({
+                showLogo: true,
+                logoPosition: 'top-left',
+                showCard: true,
+                showMinimap: true
+            });
+
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    canvas.width = 1200;
+                    canvas.height = 800;
+                    ctx.fillStyle = '#030f1c';
+                    ctx.fillRect(0, 0, 1200, 800);
+
+                    // Dibuja la foto llenando el lienzo SIN deformarla (recorta lo que sobra)
+                    const girada = rotation % 180 !== 0;
+                    const iw = girada ? img.height : img.width;
+                    const ih = girada ? img.width : img.height;
+                    const k = Math.max(1200 / iw, 800 / ih);
+                    ctx.save();
+                    ctx.filter = `brightness(${brightness}%) contrast(${contrast}%)`;
+                    ctx.translate(600, 400);
+                    ctx.rotate((rotation * Math.PI) / 180);
+                    ctx.drawImage(img, -img.width * k / 2, -img.height * k / 2, img.width * k, img.height * k);
+                    ctx.restore();
+
+                    if (stampConfig.showCard) {
+                        ctx.fillStyle = 'rgba(13, 50, 92, 0.92)';
+                        ctx.fillRect(40, 580, 1120, 180);
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(40, 580, 1120, 180);
+
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 28px system-ui, sans-serif';
+                        ctx.fillText(currentPhoto.title || 'Evidencia Cartográfica', 70, 630);
+
+                        ctx.font = '20px system-ui, sans-serif';
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillText(`Sector: ${currentPhoto.sector} | Trabajo: ${currentPhoto.workType || 'Supervisión'}`, 70, 670);
+
+                        ctx.font = '18px system-ui, sans-serif';
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.fillText(`Lat: ${currentPhoto.lat.toFixed(5)}°, Lng: ${currentPhoto.lng.toFixed(5)}°${currentPhoto.rumbo != null ? ` | Rumbo: ${currentPhoto.rumbo}°` : ''} | Fecha: ${new Date(currentPhoto.date).toLocaleString()}`, 70, 715);
+
+                        if (stampConfig.showMinimap) {
+                            ctx.fillStyle = '#030f1c';
+                            ctx.fillRect(960, 600, 180, 140);
+                            ctx.strokeStyle = '#38bdf8';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(960, 600, 180, 140);
+
+                            ctx.fillStyle = '#f59e0b';
+                            ctx.beginPath();
+                            ctx.arc(1050, 670, 6, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = '11px system-ui, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('MAPA COPERNICUS', 1050, 725);
+                            ctx.textAlign = 'left';
+                        }
+                    }
+
+                    if (stampConfig.showLogo && logos.length > 0) {
+                        const logoImg = new Image();
+                        logoImg.crossOrigin = 'anonymous';
+                        logoImg.onload = () => {
+                            const xPos = stampConfig.logoPosition === 'top-left' ? 60 : 960;
+                            ctx.fillStyle = 'rgba(13, 50, 92, 0.8)';
+                            ctx.fillRect(xPos - 10, 50, 180, 70);
+                            const kl = Math.min(160 / logoImg.width, 50 / logoImg.height);   // logo sin deformar
+                            const lw = logoImg.width * kl, lh = logoImg.height * kl;
+                            ctx.drawImage(logoImg, xPos + (160 - lw) / 2, 60 + (50 - lh) / 2, lw, lh);
+                        };
+                        logoImg.src = logos[0].dataUrl;
+                    }
+                };
+                img.src = currentPhoto.originalUrl || currentPhoto.imageUrl;   // siempre parte de la foto limpia
+            }, [currentPhoto, rotation, brightness, contrast, stampConfig, logos]);
+
+            return (
+                <div className="flex-1 flex flex-col lg:flex-row bg-[#071d36] overflow-hidden">
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 bg-copernicus-950 relative">
+                        <div className="relative max-w-4xl max-h-[70vh] shadow-2xl border border-sky-500/30 rounded-3xl overflow-hidden bg-copernicus-900">
+                            <canvas ref={canvasRef} className="max-w-full max-h-[65vh] object-contain block"></canvas>
+                        </div>
+                        <div className="flex space-x-3 mt-4">
+                            <button onClick={() => setRotation(r => (r + 90) % 360)} className="px-6 py-3 bg-sky-600 text-white rounded-full text-xs font-bold flex items-center shadow-md">
+                                <Icon name="rotate-cw" className="w-4 h-4 mr-2" /> Girar 90°
+                            </button>
+                            <button onClick={() => { setRotation(0); setBrightness(100); setContrast(100); }} className="px-6 py-3 bg-copernicus-900 text-slate-200 rounded-full text-xs font-bold shadow-md">
+                                Restablecer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="w-full lg:w-96 copernicus-card border-l border-sky-500/20 flex flex-col h-full z-20 shrink-0 p-6 overflow-y-auto space-y-6 shadow-2xl rounded-none">
+                        <div className="flex items-center justify-between pb-4 border-b border-sky-500/20">
+                            <h3 className="font-bold text-white text-base font-serif flex items-center">
+                                <Icon name="sliders" className="w-5 h-5 mr-2 text-sky-400" />
+                                Estudio Copernicus
+                            </h3>
+                            <button onClick={onBack} className="text-sky-400 hover:text-white text-xs font-bold">✕ Volver</button>
+                        </div>
+
+                        <div className="space-y-4">
+                            <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Ajustes de Imagen</h4>
+                            <div>
+                                <div className="flex justify-between text-xs text-slate-300 mb-1 font-semibold">
+                                    <span>Brillo</span>
+                                    <span>{brightness}%</span>
+                                </div>
+                                <input type="range" min="50" max="150" value={brightness} onChange={e => setBrightness(Number(e.target.value))} className="w-full accent-sky-500" />
+                            </div>
+                            <div>
+                                <div className="flex justify-between text-xs text-slate-300 mb-1 font-semibold">
+                                    <span>Contraste</span>
+                                    <span>{contrast}%</span>
+                                </div>
+                                <input type="range" min="50" max="150" value={contrast} onChange={e => setContrast(Number(e.target.value))} className="w-full accent-sky-500" />
+                            </div>
+                        </div>
+
+                        <div className="space-y-4 pt-4 border-t border-sky-500/20">
+                            <h4 className="text-xs font-bold text-sky-400 uppercase tracking-wider">Personalización Foto-Reporte</h4>
+                            <div className="space-y-3">
+                                <label className="flex items-center justify-between cursor-pointer">
+                                    <span className="text-xs text-slate-200 font-semibold">Tarjeta de Datos Inferior</span>
+                                    <input type="checkbox" checked={stampConfig.showCard} onChange={e => setStampConfig({...stampConfig, showCard: e.target.checked})} className="rounded-full border-sky-500 bg-copernicus-950 text-sky-500" />
+                                </label>
+                                <label className="flex items-center justify-between cursor-pointer">
+                                    <span className="text-xs text-slate-200 font-semibold">Mini-Mapa de Ubicación</span>
+                                    <input type="checkbox" checked={stampConfig.showMinimap} onChange={e => setStampConfig({...stampConfig, showMinimap: e.target.checked})} className="rounded-full border-sky-500 bg-copernicus-950 text-sky-500" />
+                                </label>
+                                <label className="flex items-center justify-between cursor-pointer">
+                                    <span className="text-xs text-slate-200 font-semibold">Logotipo Institucional</span>
+                                    <input type="checkbox" checked={stampConfig.showLogo} onChange={e => setStampConfig({...stampConfig, showLogo: e.target.checked})} className="rounded-full border-sky-500 bg-copernicus-950 text-sky-500" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-sky-500/20 flex space-x-3">
+                            <button onClick={onBack} className="flex-1 bg-copernicus-900 hover:bg-copernicus-800 text-slate-300 py-3 rounded-full text-xs font-bold transition">Cancelar</button>
+                            <button onClick={() => {
+                                const canvas = canvasRef.current;
+                                const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                                onSave({...currentPhoto, imageUrl: dataUrl, originalUrl: currentPhoto.originalUrl || currentPhoto.imageUrl, estampada: true});
+                            }} className="flex-1 bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-full text-xs font-bold shadow-lg transition">
+                                Guardar Cambios
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- EXPORT CONFIGURATOR MODULE ---
+        function ExportConfigurator({ photos, allPhotos, logos }) {
+            const [isExporting, setIsExporting] = useState(false);
+            const [progressText, setProgressText] = useState('');
+            const [reportTitle, setReportTitle] = useState('Reporte Cartográfico Copernicus Maps');
+
+            const handleExportPDF = async () => {
+                if (photos.length === 0) { alert("No hay fotos seleccionadas."); return; }
+                setIsExporting(true);
+                setProgressText('Generando Reporte PDF Cartográfico...');
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+
+                    pdf.setFillColor(7, 29, 54);
+                    pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.setFontSize(24);
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.text("REPORTE CARTOGRÁFICO COPERNICUS MAPS", 20, 45);
+
+                    pdf.setFontSize(14);
+                    pdf.setTextColor(56, 189, 248);
+                    pdf.text(reportTitle, 20, 58);
+
+                    pdf.setFontSize(10);
+                    pdf.setTextColor(148, 163, 184);
+                    pdf.text(`Fecha de Emisión: ${new Date().toLocaleDateString()}`, 20, 75);
+                    pdf.text(`Total de Evidencias Georreferenciadas: ${photos.length}`, 20, 83);
+
+                    for (let i = 0; i < photos.length; i++) {
+                        const p = photos[i];
+                        pdf.addPage();
+                        pdf.setFillColor(248, 250, 252);
+                        pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+
+                        pdf.setFillColor(7, 29, 54);
+                        pdf.rect(0, 0, pageWidth, 22, 'F');
+                        pdf.setTextColor(255, 255, 255);
+                        pdf.setFontSize(12);
+                        pdf.setFont('helvetica', 'bold');
+                        pdf.text(`EVIDENCIA #${i + 1} - SECTOR: ${p.sector.toUpperCase()}`, 15, 14);
+
+                        try {
+                            // v1 forzaba 'JPEG' y 180x110: las PNG fallaban y todo salia deformado
+                            const fmt = p.imageUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+                            const props = pdf.getImageProperties(p.imageUrl);
+                            const kk = Math.min(180 / props.width, 110 / props.height);
+                            const w = props.width * kk, h = props.height * kk;
+                            pdf.addImage(p.imageUrl, fmt, 15 + (180 - w) / 2, 28 + (110 - h) / 2, w, h);
+                        } catch(err) { console.log(err); }
+
+                        pdf.setFillColor(255, 255, 255);
+                        pdf.setDrawColor(203, 213, 225);
+                        pdf.roundedRect(15, 145, 180, 90, 3, 3, 'FD');
+
+                        pdf.setTextColor(15, 23, 42);
+                        pdf.setFontSize(13);
+                        pdf.setFont('helvetica', 'bold');
+                        pdf.text(pdf.splitTextToSize(p.title || '', 165)[0], 22, 158);
+
+                        pdf.setFontSize(10);
+                        pdf.setFont('helvetica', 'normal');
+                        pdf.text(`Coordenadas: Lat: ${p.lat.toFixed(6)}°, Lng: ${p.lng.toFixed(6)}°`, 22, 172);
+                        pdf.text(`Fecha: ${new Date(p.date).toLocaleString()}${p.rumbo != null ? `   Rumbo: ${p.rumbo}°` : ''}`, 22, 182);
+                        pdf.text(`Observaciones: ${p.observations || p.descripcion || p.comentarios || 'Sin observaciones.'}`, 22, 192, { maxWidth: 165 });
+                    }
+
+                    const total = pdf.getNumberOfPages();
+                    for (let n = 2; n <= total; n++) {
+                        pdf.setPage(n);
+                        pdf.setFontSize(8);
+                        pdf.setTextColor(100, 116, 139);
+                        pdf.text(`Página ${n - 1} de ${total - 1}`, pageWidth - 15, pageHeight - 8, { align: 'right' });
+                    }
+                    pdf.save(`Reporte_Copernicus_${Date.now()}.pdf`);
+                    setIsExporting(false);
+                } catch(err) {
+                    console.error(err);
+                    alert("Error al generar PDF: " + err.message);
+                    setIsExporting(false);
+                }
+            };
+
+            const handleExportZip = async (stamped) => {
+                if (photos.length === 0) { alert("No hay fotos seleccionadas."); return; }
+                setIsExporting(true);
+                setProgressText(stamped ? 'Generando Foto-Reportes (.ZIP)...' : 'Generando Fotos Limpias (.ZIP)...');
+
+                try {
+                    const zip = new JSZip();
+                    const folder = zip.folder(stamped ? "Foto_Reportes_Estampados" : "Fotos_Originales_Limpias");
+
+                    // Limpias = foto original; Estampadas = la guardada en el editor
+                    // (v1 metia la misma imagen en los dos ZIP)
+                    if (stamped && !photos.some(p => p.estampada)) {
+                        alert("Ninguna foto seleccionada está estampada. Ábrela en el editor y pulsa Guardar Cambios.");
+                        setIsExporting(false);
+                        return;
+                    }
+                    photos.forEach((p, idx) => {
+                        const src = stamped ? p.imageUrl : (p.originalUrl || p.imageUrl);
+                        const m = src.match(/^data:image\/(\w+);base64,/);
+                        const ext = m && m[1] === 'png' ? 'png' : 'jpg';
+                        const base64Data = src.replace(/^data:image\/\w+;base64,/, "");
+                        folder.file(`Evidencia_${idx + 1}_${p.sector.replace(/\s+/g, '_')}.${ext}`, base64Data, { base64: true });
+                    });
+
+                    const content = await zip.generateAsync({ type: "blob" });
+                    const url = URL.createObjectURL(content);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${stamped ? 'Foto_Reportes' : 'Fotos_Limpias'}_${Date.now()}.zip`;
+                    a.click();
+                    setIsExporting(false);
+                } catch(err) {
+                    console.error(err);
+                    alert("Error al generar ZIP: " + err.message);
+                    setIsExporting(false);
+                }
+            };
+
+            return (
+                <div className="flex-1 flex flex-col bg-[#071d36] overflow-y-auto p-8">
+                    <div className="pb-6 border-b border-sky-500/20">
+                        <h2 className="text-2xl font-bold font-serif text-white flex items-center">
+                            <Icon name="download" className="w-6 h-6 mr-3 text-sky-400" />
+                            Módulo de Exportación Copernicus ({photos.length} fotos seleccionadas)
+                        </h2>
+                        <p className="text-xs text-sky-300 mt-1 font-medium">Exclusivo: Reporte PDF Cartográfico, Foto-Reportes Estampados y Fotografías Limpias.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 py-6">
+                        <div className="copernicus-card rounded-3xl p-8 flex flex-col justify-between shadow-2xl border border-sky-500/20">
+                            <div className="space-y-4">
+                                <div className="bg-sky-600 p-3.5 rounded-2xl w-fit text-white shadow">
+                                    <Icon name="file-text" className="w-6 h-6" />
+                                </div>
+                                <h3 className="text-lg font-bold text-white font-serif">1. Reporte PDF Cartográfico</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                    Documento PDF profesional con diseño topográfico, mapas y fichas técnicas detalladas.
+                                </p>
+                                <input
+                                    type="text"
+                                    value={reportTitle}
+                                    onChange={e => setReportTitle(e.target.value)}
+                                    className="w-full bg-copernicus-950 border border-sky-500/30 rounded-full px-4 py-3 text-xs text-white font-medium shadow-inner"
+                                />
+                            </div>
+                            <div className="pt-6">
+                                <button onClick={handleExportPDF} disabled={isExporting} className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 rounded-full text-xs shadow-lg transition">
+                                    Descargar Reporte PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="copernicus-card rounded-3xl p-8 flex flex-col justify-between shadow-2xl border border-sky-500/20">
+                            <div className="space-y-4">
+                                <div className="bg-emerald-600 p-3.5 rounded-2xl w-fit text-white shadow">
+                                    <Icon name="image" className="w-6 h-6" />
+                                </div>
+                                <h3 className="text-lg font-bold text-white font-serif">2. Foto-Reporte Estampado (.ZIP)</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                    Las fotos que guardaste en el editor, con tarjeta técnica y logotipo superpuestos.
+                                </p>
+                            </div>
+                            <div className="pt-6">
+                                <button onClick={() => handleExportZip(true)} disabled={isExporting} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-full text-xs shadow-lg transition">
+                                    Descargar Foto-Reportes (.ZIP)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="copernicus-card rounded-3xl p-8 flex flex-col justify-between shadow-2xl border border-sky-500/20">
+                            <div className="space-y-4">
+                                <div className="bg-amber-600 p-3.5 rounded-2xl w-fit text-white shadow">
+                                    <Icon name="check-circle" className="w-6 h-6" />
+                                </div>
+                                <h3 className="text-lg font-bold text-white font-serif">3. Fotografías Originales Limpias</h3>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                    Fotografías originales limpias sin tarjetas ni textos, renombradas ordenadamente por sector y fecha.
+                                </p>
+                            </div>
+                            <div className="pt-6">
+                                <button onClick={() => handleExportZip(false)} disabled={isExporting} className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3.5 rounded-full text-xs shadow-lg transition">
+                                    Descargar Fotos Limpias (.ZIP)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {isExporting && (
+                        <div className="fixed inset-0 bg-[#030f1c]/80 backdrop-blur-md z-50 flex items-center justify-center">
+                            <div className="copernicus-card p-8 rounded-3xl flex flex-col items-center space-y-4 shadow-2xl border border-sky-500/30">
+                                <div className="w-10 h-10 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+                                <div className="text-sm font-bold text-white font-serif">{progressText}</div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function DrawerNavLink({ active, onClick, icon, label }) {
+            return (
+                <button
+                    onClick={onClick}
+                    className={`w-full flex items-center px-4 py-3 rounded-2xl text-xs font-bold transition ${active ? 'bg-sky-600 text-white shadow-lg' : 'text-slate-300 hover:text-white hover:bg-copernicus-900'}`}
+                >
+                    <Icon name={icon} className="w-4 h-4 mr-3" />
+                    {label}
+                </button>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>

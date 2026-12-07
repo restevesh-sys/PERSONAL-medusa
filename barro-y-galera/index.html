@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<!--
+  Barro & Galera · versión 1.8
+  Créditos: Resteves H y Claude (Anthropic).
+  App gratuita, sin conexión, hecha para la comunidad tabiquera de El Castillo.
+  Historial de cambios: ver CHANGELOG.md. Registro interno: WEB-0001.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gcWyhsSr6c9VPUB/NtqsVhn4aHVQOaszCEamc+BI9Mo='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#a04000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barro & Galera">
+<link rel="icon" id="fav" href="data:,">
+<link rel="apple-touch-icon" id="touch-icon" href="data:,">
+<title>Barro & Galera</title>
+<style>
+/* Fuente Bevan — Copyright 2016 The Bevan Project Authors (github.com/googlefonts/BevanFont).
+   Licencia SIL Open Font License 1.1 (scripts.sil.org/OFL). Incrustada: no necesita internet. */
+@font-face{font-family:'Bevan';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
+/* ---------- PRESENTACIÓN (splash) ---------- */
+#splash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;color:#f3e3c8;cursor:pointer;transition:opacity .6s ease,visibility .6s ease;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255,180,100,.22), transparent 58%),
+    linear-gradient(180deg, rgba(18,10,5,.55) 0%, rgba(40,22,12,.15) 45%, rgba(26,14,7,.92) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='64'%3E%3Crect width='140' height='64' fill='%233b2214'/%3E%3Cg fill='%237d4527'%3E%3Crect x='2' y='2' width='66' height='28' rx='2'/%3E%3Crect x='72' y='2' width='66' height='28' rx='2'/%3E%3Crect x='-33' y='34' width='66' height='28' rx='2'/%3E%3Crect x='37' y='34' width='66' height='28' rx='2'/%3E%3Crect x='107' y='34' width='66' height='28' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-logo{width:min(56vw,230px);animation:entra .9s ease-out both;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
+.splash-logo svg{width:100%;height:auto;display:block}
+.splash-title{font-family:"Bevan","Rockwell","Georgia",serif;font-weight:400;font-size:clamp(42px,14vw,74px);line-height:1.02;
+  letter-spacing:2px;color:#ebbf75;margin-top:14px;text-shadow:0 3px 0 #5a2f15,0 8px 20px rgba(0,0,0,.6);animation:entra .9s .25s ease-out both}
+.splash-sub{font-size:clamp(17px,4.8vw,22px);margin-top:30px;color:#f0dcc0;text-shadow:0 2px 6px rgba(0,0,0,.7);animation:entra .9s .5s ease-out both}
+.splash-spin{width:34px;height:34px;margin-top:42px;border:4px dotted #ebbf75;border-radius:50%;animation:gira 1.4s linear infinite}
+.splash-skip{position:absolute;bottom:22px;font-size:14px;color:rgba(240,220,192,.65)}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.splash-logo,.splash-title,.splash-sub,.splash-spin{animation:none}}
+.hdr-logo{width:36px;height:36px;display:inline-block;flex:none}
+.hdr-logo svg{width:100%;height:100%;display:block}
+/* ---------- v1.3 ---------- */
+a.btn{display:block;text-align:center;text-decoration:none}
+.badge-estado{grid-column:1/-1;text-align:center;font-weight:800;padding:8px;border-radius:10px;color:#fff}
+.badge-estado.ok{background:var(--ok)}.badge-estado.bad{background:var(--bad)}.badge-estado.neu{background:#7f8c8d}
+.kpi.full{grid-column:1/-1}
+.sub-title{font-weight:800;color:var(--muted);font-size:calc(var(--fs)*.85);margin:6px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg-btn{flex:1;padding:10px 4px;border:2px solid var(--border);background:#fafaf8;border-radius:10px;font-weight:800;
+  font-size:calc(var(--fs)*.85);cursor:pointer;color:var(--text);font-family:inherit}
+.seg-btn.active{border-color:var(--primary);background:var(--primary);color:#fff}
+.preview-neto{background:var(--bg);border-radius:10px;padding:10px;margin:4px 0 6px;font-weight:700;text-align:center}
+.week-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.week-nav button{border:2px solid var(--border);background:#fff;border-radius:10px;width:48px;height:44px;font-size:20px;cursor:pointer;color:var(--text)}
+.week-nav div{flex:1;text-align:center;font-weight:800}
+.dia{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 12px;margin-bottom:6px;
+  border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;font-size:var(--fs);color:var(--text);text-align:left}
+.dia .d1{font-weight:800}.dia .d2{font-size:calc(var(--fs)*.75);color:var(--muted)}
+.dia .monto{font-weight:800;text-align:right}
+.dia.hoy{border:2px solid var(--accent)}
+.dia.sel{background:#fdf1e4;border:2px solid var(--primary)}
+.dia.vacio .monto{color:#b9a999;font-weight:600}
+.mov-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.lista-seg{list-style:none;margin-top:8px}.lista-seg li{margin-bottom:6px}
+/* ---------- v1.4: correcciones de auditoría ---------- */
+#splash{animation:splashFuera .6s 5s forwards}            /* se cierra solo aunque falle el JS */
+@keyframes splashFuera{to{opacity:0;visibility:hidden}}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi .v,.kpi .k,.hist-head strong,.mov-head strong{overflow-wrap:anywhere}
+@media (max-width:400px){ body.font-large .kpis{grid-template-columns:1fr} body.font-large header h1{font-size:19px} }
+input,select,textarea{font-size:max(16px,var(--fs))}
+.font-btn{min-width:40px;min-height:44px}
+.btn-small{min-height:44px;padding:8px 14px}
+.sw{width:44px;height:44px}
+.row{align-items:flex-end}
+#resultado{scroll-margin-top:120px}
+nav{padding-bottom:env(safe-area-inset-bottom)}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+.modal-box{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:85vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.modal-msg{white-space:pre-line;margin-bottom:12px}
+.modal-in{margin-bottom:6px}
+.modal-btns .btn{flex:1}
+/* ---------- v1.8: exportar sin depender del navegador ---------- */
+.modal-area{min-height:140px;font-family:monospace;font-size:13px}
+.modal-extra img{width:100%;height:auto;display:block;border-radius:8px;margin-bottom:10px;-webkit-touch-callout:default;user-select:auto}
+.modal-extra textarea{width:100%;min-height:150px;font-family:monospace;font-size:12px;margin-bottom:8px}
+.modal-extra .btn{margin:0 0 10px}
+/* ---------- v1.5: respaldo, papelera, espacio ---------- */
+.alerta-respaldo{background:#fff8ef;border:2px solid #e9a25b}
+.alerta-respaldo .card-title{color:#b03a2e;font-size:calc(var(--fs)*1.02)}
+.alerta-respaldo p{font-size:calc(var(--fs)*.88)}
+.ultimo-resp{margin:10px 0 4px;font-weight:700;font-size:calc(var(--fs)*.85)}
+.aviso-top{background:#fff8ef;border:1px solid #e9a25b;border-left:5px solid #e67e22;border-radius:10px;padding:10px 12px;margin-bottom:14px;
+  font-size:calc(var(--fs)*.82);font-weight:500;color:#5a3a22}
+.aviso-top .btn{font-size:calc(var(--fs)*.85);padding:10px 14px}
+.aviso-top .btn{margin-top:8px}
+.pasos{padding-left:22px;margin-bottom:8px}.pasos li{margin-bottom:6px}
+.barra{height:16px;background:var(--bg);border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.barra div{height:100%;width:0;background:var(--ok);transition:width .3s}
+.barra div.medio{background:#e67e22}.barra div.alto{background:var(--bad)}
+.pap-acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pap-acciones .btn{width:auto;flex:1;margin:0}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.dedicatoria{font-size:calc(var(--fs)*.78);font-style:italic;color:#7a4a2c;text-align:center;margin-top:14px;padding-top:10px;border-top:1px dashed #e0bf98}
+:root{
+  --bg:#f4ede6; --surface:#ffffff; --primary:#a04000; --primary-hover:#7e3300; --accent:#d35400;
+  --text:#2c1e16; --muted:#6b5a4e; --border:#d5c4b1; --ok:#1e7d43; --bad:#b03a2e;
+  --fs:18px;
+}
+body.font-small{--fs:15px} body.font-medium{--fs:18px} body.font-large{--fs:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+  font-size:var(--fs);line-height:1.5;padding-bottom:86px}
+header{background:var(--primary);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+header h1{font-size:calc(var(--fs)*1.25);display:flex;align-items:center;gap:8px}
+.font-selector{display:flex;background:rgba(255,255,255,.2);border-radius:8px;padding:2px}
+.font-btn{background:none;border:0;color:#fff;padding:6px 10px;font-weight:700;cursor:pointer;border-radius:6px;font-size:16px}
+.font-btn.active{background:#fff;color:var(--primary)}
+.container{max-width:640px;margin:0 auto;padding:14px}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:var(--surface);border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid var(--border);box-shadow:0 2px 4px rgba(0,0,0,.05)}
+.card-title{font-size:calc(var(--fs)*1.15);color:var(--primary);margin-bottom:12px;border-bottom:2px solid var(--bg);padding-bottom:6px;font-weight:700}
+.form-group{margin-bottom:12px}
+label{display:block;font-weight:700;margin-bottom:4px;font-size:calc(var(--fs)*.92)}
+input,select,textarea{width:100%;padding:11px;border:2px solid var(--border);border-radius:8px;font-size:var(--fs);
+  background:#fafaf8;color:var(--text);font-family:inherit}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+.row{display:flex;gap:10px}.row>.form-group{flex:1;min-width:0}
+.btn{background:var(--primary);color:#fff;border:0;padding:13px 18px;font-size:var(--fs);font-weight:700;border-radius:8px;
+  width:100%;cursor:pointer;margin-top:6px;font-family:inherit}
+.btn:hover{background:var(--primary-hover)}
+.btn-sec{background:#5d6d7e}.btn-sec:hover{background:#4a5866}
+.btn-danger{background:var(--bad)}.btn-danger:hover{background:#8e2f25}
+.btn-small{width:auto;padding:6px 12px;font-size:calc(var(--fs)*.8);margin:0}
+.result{background:#fdf6ee;border-left:5px solid var(--accent)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px}
+.kpi .k{font-size:calc(var(--fs)*.78);color:var(--muted)}
+.kpi .v{font-size:calc(var(--fs)*1.12);font-weight:800}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.hist-item{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.hist-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.hist-item .det{font-size:calc(var(--fs)*.85);color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:12px}
+.hint{font-size:calc(var(--fs)*.8);color:var(--muted);margin-top:6px}
+.designs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.design-opt{border:3px solid transparent;border-radius:10px;padding:4px;background:var(--bg);cursor:pointer;text-align:center;
+  font-size:calc(var(--fs)*.75);font-weight:700;color:var(--text);font-family:inherit}
+.design-opt canvas{width:100%;height:auto;display:block;border-radius:6px;margin-bottom:3px}
+.design-opt.active{border-color:var(--primary)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--border);cursor:pointer}
+.sw.active{box-shadow:0 0 0 3px var(--text)}
+.sw-custom{width:56px;height:46px;padding:2px;border-radius:8px;cursor:pointer}
+#card-canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:block;margin-bottom:6px}
+.tribute-box{background:#fffaf0;border-left:5px solid var(--accent);padding:14px;border-radius:4px;font-style:italic}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);display:flex;border-top:2px solid var(--border);z-index:100}
+.nav-btn{flex:1;padding:6px 4px 10px;border:0;border-top:4px solid transparent;background:none;color:#666;
+  font-size:calc(var(--fs)*.75);font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+.nav-btn span{font-size:1.4em}
+.nav-btn.active{color:var(--primary);border-top-color:var(--primary)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#2c1e16;color:#fff;padding:10px 18px;border-radius:20px;
+  font-size:calc(var(--fs)*.85);opacity:0;transition:opacity .3s;pointer-events:none;z-index:200;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body class="font-medium">
+
+<!-- ============ PRESENTACIÓN ============ -->
+<div id="splash" role="dialog" aria-label="Barro & Galera">
+  <div class="splash-logo" id="splash-logo"></div>
+  <div class="splash-title">BARRO &amp;<br>GALERA</div>
+  <p class="splash-sub">En honor a nuestros viejos<br>y a los maestros del barro</p>
+  <div class="splash-spin" aria-hidden="true"></div>
+  <div class="splash-skip">Hecha con cariño para El Castillo · Toca para entrar</div>
+</div>
+
+<header>
+  <h1><span class="hdr-logo" id="hdr-logo"></span>Barro &amp; Galera</h1>
+  <div class="font-selector" title="Tamaño de letra">
+    <button class="font-btn" data-size="small">A</button>
+    <button class="font-btn active" data-size="medium">A+</button>
+    <button class="font-btn" data-size="large">A++</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ============ HORNADA ============ -->
+  <div id="tab-registro" class="tab-content active">
+    <div id="aviso-respaldo"></div>
+    <div class="card">
+      <div class="card-title">🔥 Nueva hornada de tabique</div>
+      <div class="sub-title">1. Producción</div>
+      <div class="row">
+        <div class="form-group"><label for="h-fecha">Fecha de quema</label><input type="date" id="h-fecha"></div>
+        <div class="form-group"><label for="h-millares">Millares quemados</label><input type="text" inputmode="decimal" autocomplete="off" id="h-millares" placeholder="Ej. 25"></div>
+      </div>
+      <div class="row">
+        <div class="form-group"><label for="h-merma">Merma: millares rotos o crudos</label><input type="text" inputmode="decimal" autocomplete="off" id="h-merma" placeholder="Ej. 0.5"></div>
+        <div class="form-group"><label for="h-dias">Días de secado</label><input type="text" inputmode="numeric" autocomplete="off" id="h-dias" placeholder="Ej. 12"></div>
+      </div>
+      <div class="sub-title">2. Gastos de la hornada ($)</div>
+      <div class="row">
+        <div class="form-group"><label for="h-barro">Barro / tierra</label><input type="text" inputmode="decimal" autocomplete="off" id="h-barro" placeholder="Ej. 6500"></div>
+        <div class="form-group"><label for="h-combustible">Leña / aserrín / combustible</label><input type="text" inputmode="decimal" autocomplete="off" id="h-combustible" placeholder="Ej. 9800"></div>
+      </div>
+      <div class="row">
+        <div class="form-group"><label for="h-moldeo">Pago a moldeadores</label><input type="text" inputmode="decimal" autocomplete="off" id="h-moldeo" placeholder="Ej. 7500"></div>
+        <div class="form-group"><label for="h-triqueros">Flete / acarreo</label><input type="text" inputmode="decimal" autocomplete="off" id="h-triqueros" placeholder="Ej. 4200"></div>
+      </div>
+      <div class="form-group"><label for="h-otros">Otros gastos (agua, comida…)</label><input type="text" inputmode="decimal" autocomplete="off" id="h-otros" placeholder="Ej. 800"></div>
+      <div class="sub-title">3. Venta</div>
+      <div class="row">
+        <div class="form-group"><label for="h-precio">Precio de venta por millar ($)</label><input type="text" inputmode="decimal" autocomplete="off" id="h-precio" placeholder="Ej. 1850"></div>
+        <div class="form-group"><label for="h-vendidos">Millares ya vendidos</label><input type="text" inputmode="decimal" autocomplete="off" id="h-vendidos" placeholder="Vacío = todos"></div>
+      </div>
+      <div class="form-group"><label for="h-nota">Nota (opcional)</label><textarea id="h-nota" maxlength="300" placeholder="Ej. Lluvia el día 3, se perdieron 500 piezas"></textarea></div>
+      <button class="btn" id="btn-guardar-hornada">💾 Guardar hornada</button>
+      <button class="btn btn-sec" id="btn-solo-calcular">🧮 Solo calcular (sin guardar)</button>
+    </div>
+
+    <div id="resultado" class="card result" style="display:none">
+      <div class="card-title">📊 Balance de la hornada</div>
+      <div class="kpis" id="res-kpis"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📒 Historial de hornadas</div>
+      <div class="kpis" id="resumen" style="margin-bottom:12px"></div>
+      <div id="historial"></div>
+    </div>
+  </div>
+
+  <!-- ============ FLETES ============ -->
+  <div id="tab-fletes" class="tab-content">
+    <div class="card">
+      <div class="card-title">🚚 Fletes y acarreo</div>
+      <p class="hint" style="margin:0 0 12px">Para quienes compran y acarrean material: anota cada viaje, los gastos y las composturas del camión.</p>
+      <div class="seg" id="f-tipo">
+        <button class="seg-btn active" data-tipo="viaje">🚚 Viaje</button>
+        <button class="seg-btn" data-tipo="gasto">⛽ Gasto</button>
+        <button class="seg-btn" data-tipo="reparacion">🔧 Compostura</button>
+      </div>
+      <div class="form-group"><label for="f-fecha">Fecha</label><input type="date" id="f-fecha"></div>
+
+      <div id="f-viaje">
+        <div class="row">
+          <div class="form-group"><label for="f-material">Material</label>
+            <select id="f-material">
+              <option>Tabique</option><option>Arena</option><option>Grava</option><option>Barro / tierra</option>
+              <option>Leña</option><option>Block</option><option>Cemento</option><option>Otro</option>
+            </select></div>
+          <div class="form-group"><label for="f-cantidad">Cantidad</label><input type="text" inputmode="decimal" autocomplete="off" id="f-cantidad" placeholder="Ej. 2"></div>
+        </div>
+        <div class="row">
+          <div class="form-group"><label for="f-unidad">Unidad</label>
+            <select id="f-unidad"><option>millares</option><option>m³</option><option>viajes</option><option>toneladas</option><option>bultos</option><option>piezas</option></select></div>
+          <div class="form-group"><label for="f-cliente">¿A quién o dónde?</label><input type="text" id="f-cliente" maxlength="40" placeholder="Ej. Obra"></div>
+        </div>
+        <div class="row">
+          <div class="form-group"><label for="f-compra">Lo compré en ($)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-compra" placeholder="0 = solo flete"></div>
+          <div class="form-group"><label for="f-venta">Lo vendí / cobré en ($)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-venta" placeholder="Ej. 5200"></div>
+        </div>
+        <div class="sub-title">Gastos de este viaje ($)</div>
+        <div class="row">
+          <div class="form-group"><label for="f-combustible">Diésel / gasolina</label><input type="text" inputmode="decimal" autocomplete="off" id="f-combustible" placeholder="Ej. 600"></div>
+          <div class="form-group"><label for="f-casetas">Casetas</label><input type="text" inputmode="decimal" autocomplete="off" id="f-casetas" placeholder="Ej. 0"></div>
+        </div>
+        <div class="row">
+          <div class="form-group"><label for="f-ayudante">Ayudante / maniobras</label><input type="text" inputmode="decimal" autocomplete="off" id="f-ayudante" placeholder="Ej. 300"></div>
+          <div class="form-group"><label for="f-otros">Otros (comida…)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-otros" placeholder="Ej. 100"></div>
+        </div>
+        <div class="preview-neto" id="f-preview">Te queda de este viaje: $0.00</div>
+      </div>
+
+      <div id="f-gasto" hidden>
+        <div class="row">
+          <div class="form-group"><label for="f-concepto">¿En qué gastaste?</label>
+            <select id="f-concepto">
+              <option>Diésel / gasolina</option><option>Llantas</option><option>Aceite / servicio</option>
+              <option>Seguro / tenencia / placas</option><option>Pago de camión</option><option>Comida</option><option>Otro</option>
+            </select></div>
+          <div class="form-group"><label for="f-monto-g">Monto ($)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-monto-g" placeholder="Ej. 1200"></div>
+        </div>
+      </div>
+
+      <div id="f-rep" hidden>
+        <div class="form-group"><label for="f-desc">¿Qué se compuso?</label><input type="text" id="f-desc" maxlength="60" placeholder="Ej. Frenos traseros"></div>
+        <div class="row">
+          <div class="form-group"><label for="f-taller">Taller o mecánico</label><input type="text" id="f-taller" maxlength="40" placeholder="Opcional"></div>
+          <div class="form-group"><label for="f-monto-r">Costo ($)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-monto-r" placeholder="Ej. 2500"></div>
+        </div>
+      </div>
+
+      <div class="form-group"><label for="f-nota">Nota (opcional)</label><input type="text" id="f-nota" maxlength="120"></div>
+      <button class="btn" id="btn-guardar-mov">💾 Guardar</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 Mi semana</div>
+      <div class="week-nav">
+        <button id="sem-prev" aria-label="Semana anterior">◀</button>
+        <div id="sem-label"></div>
+        <button id="sem-next" aria-label="Semana siguiente">▶</button>
+      </div>
+      <div class="kpis" id="sem-kpis" style="margin-bottom:12px"></div>
+      <div id="sem-dias"></div>
+      <button class="btn btn-sec" id="sem-hoy">📍 Ir a esta semana</button>
+      <p class="hint" id="mes-resumen"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="mov-titulo">Movimientos de la semana</div>
+      <div id="mov-lista"></div>
+    </div>
+  </div>
+
+  <!-- ============ TARJETA ============ -->
+  <div id="tab-tarjeta" class="tab-content">
+    <div class="card">
+      <div class="card-title">📇 Mi tarjeta de presentación</div>
+      <canvas id="card-canvas" width="1050" height="600" role="img" aria-label="Vista previa de la tarjeta"></canvas>
+      <button class="btn" id="btn-compartir">📤 Compartir / descargar imagen</button>
+      <button class="btn btn-sec" id="btn-ver-imagen">🖼️ Ver imagen para guardarla</button>
+      <p class="hint">Se guarda como imagen PNG lista para WhatsApp o para mandar a imprimir (tamaño tarjeta 9 × 5 cm, 300 dpi). Si no se descarga, usa "Ver imagen" y mantén el dedo sobre ella para guardarla.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Diseño</div>
+      <div class="designs" id="designs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🖌️ Color</div>
+      <div class="swatches" id="swatches"></div>
+      <p class="hint">El último cuadro es para escoger cualquier color.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✏️ Datos de la tarjeta</div>
+      <div class="form-group"><label for="t-nombre">Nombre de la galera</label><input type="text" id="t-nombre" maxlength="40"></div>
+      <div class="form-group"><label for="t-duenio">Dueño o encargado</label><input type="text" id="t-duenio" maxlength="40"></div>
+      <div class="form-group"><label for="t-servicios">Productos / servicios</label><textarea id="t-servicios" maxlength="110"></textarea></div>
+      <div class="form-group"><label for="t-telefono">Teléfono / WhatsApp</label><input type="tel" id="t-telefono" maxlength="25"></div>
+      <div class="form-group"><label for="t-direccion">Dirección o referencia</label><input type="text" id="t-direccion" maxlength="60"></div>
+      <div class="form-group"><label for="t-lema">Frase corta (lema)</label><input type="text" id="t-lema" maxlength="35"></div>
+    </div>
+  </div>
+
+  <!-- ============ RESPALDO ============ -->
+  <div id="tab-datos" class="tab-content">
+    <div class="card alerta-respaldo">
+      <div class="card-title">⚠️ Tus datos viven SOLO en este teléfono</div>
+      <p>Si cambias de teléfono, lo pierdes, se descompone o desinstalas la app, <strong>se pierde todo</strong>: hornadas, fletes y tarjeta.</p>
+      <p style="margin-top:6px">Guarda un respaldo <strong>de vez en cuando y siempre antes de cambiar de teléfono</strong>, y mándatelo a tu WhatsApp, correo o Drive.</p>
+      <p id="ultimo-respaldo" class="ultimo-resp"></p>
+      <button class="btn" id="btn-exportar">📤 Compartir respaldo (WhatsApp, correo, Drive)</button>
+      <button class="btn btn-sec" id="btn-guardar-resp">💾 Guardar respaldo en este teléfono</button>
+      <button class="btn btn-sec" id="btn-copiar-resp">📋 Copiar respaldo como texto</button>
+      <p class="hint">Si los botones de arriba no hacen nada en tu teléfono, copia el respaldo como texto y pégalo en un chat de WhatsApp contigo mismo o en una nota.</p>
+      <div class="form-group" style="margin:12px 0 0"><label for="sel-recordatorio">Recordarme guardar respaldo cada</label>
+        <select id="sel-recordatorio"><option value="30">30 días</option><option value="60">60 días</option></select>
+        <p class="hint">Solo aparece si anotaste algo nuevo desde tu último respaldo.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📱 ¿Vas a cambiar de teléfono?</div>
+      <ol class="pasos">
+        <li>En el teléfono viejo toca <strong>"Compartir respaldo"</strong> y mándatelo por WhatsApp (a ti mismo o a un familiar).</li>
+        <li>En el teléfono nuevo instala <strong>Barro &amp; Galera</strong>.</li>
+        <li>Descarga el archivo de respaldo desde WhatsApp.</li>
+        <li>Abre la app, entra a <strong>Respaldo</strong> y toca <strong>"Cargar respaldo"</strong>. ¡Listo, todo regresa!</li>
+      </ol>
+      <button class="btn btn-sec" id="btn-importar">📂 Cargar respaldo</button>
+      <button class="btn btn-sec" id="btn-pegar-resp">📋 Pegar respaldo copiado como texto</button>
+      <input type="file" id="file-import" accept=".json,.txt,application/json,text/plain" style="display:none">
+    </div>
+
+    <div class="card">
+      <div class="card-title">📦 Espacio usado</div>
+      <p id="info-datos" style="margin-bottom:8px"></p>
+      <div class="barra"><div id="barra-uso"></div></div>
+      <p class="hint" id="info-espacio"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="pap-titulo">🗑️ Papelera</div>
+      <p class="hint" style="margin:0 0 10px">Lo que borras llega aquí y lo puedes <strong>restaurar</strong>. Solo se elimina para siempre si tú lo decides.</p>
+      <div id="papelera"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Mandar todo a la papelera</div>
+      <p style="margin-bottom:10px">Manda todas las hornadas y los fletes a la papelera (la tarjeta no se toca). Podrás restaurarlos desde la papelera.</p>
+      <button class="btn btn-danger" id="btn-borrar-todo">🗑️ Mandar todo a la papelera</button>
+    </div>
+  </div>
+
+  <!-- ============ HONOR ============ -->
+  <div id="tab-tributo" class="tab-content">
+    <div class="card">
+      <div class="card-title">❤️ En honor a nuestros viejos</div>
+      <div class="tribute-box">
+        <p>"Esta aplicación fue concebida y desarrollada como un tributo a la memoria de nuestros abuelos tabiqueros, cuyo trabajo incansable en las galeras construyó los cimientos de nuestro pueblo."</p>
+      </div>
+      <p style="margin-top:14px"><strong>Un proyecto gratuito y de libre acceso</strong> dedicado a conservar la dignidad y facilitar la administración diaria de todos los maestros del barro y de quienes acarrean el material.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏡 Hecha para El Castillo</div>
+      <p>Este proyecto es <strong>gratuito</strong> y lo desarrollé para mi comunidad de <strong>El Castillo</strong>, con mucho cariño.</p>
+      <ul class="lista-seg">
+        <li>✅ <strong>Gratuita:</strong> sin anuncios, sin cuentas y sin cobros.</li>
+        <li>🔒 <strong>Segura:</strong> no pide permisos y tus datos se quedan solo en tu teléfono.</li>
+        <li>💾 <strong>Tuya:</strong> tú decides cuándo guardar tu respaldo.</li>
+      </ul>
+      <p class="dedicatoria">🕊️ Un abrazo al cielo a mi abuelo <strong>Zeferino Hernández</strong>.</p>
+      <p class="hint">Versión 1.8</p>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" data-tab="tab-registro"><span>🧱</span>Hornada</button>
+  <button class="nav-btn" data-tab="tab-fletes"><span>🚚</span>Fletes</button>
+  <button class="nav-btn" data-tab="tab-tarjeta"><span>📇</span>Tarjeta</button>
+  <button class="nav-btn" data-tab="tab-datos"><span>💾</span>Respaldo</button>
+  <button class="nav-btn" data-tab="tab-tributo"><span>❤️</span>Honor</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =================== CONFIGURACIÓN =================== */
+const KEY = 'barro_galera_v1';           // clave de guardado en el teléfono
+const VERSION = '1.8';
+const SPLASH_MS = 2400;                   // duración de la presentación (ms)
+const W = 1050, H = 600;                  // tamaño de la tarjeta en px (3.5" x 2" a 300 dpi)
+const COLORES = ['#a04000','#c0392b','#7b3f00','#b7950b','#1e5631','#1f3a5f','#6c3483','#2c3e50'];
+const SANS  = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const SERIF = 'Georgia, "Times New Roman", serif';
+const TARJETA_EJEMPLO = {
+  nombre:'Galera Hermanos Hernández', duenio:'Familia Hernández García',
+  servicios:'Venta de tabique rojo recocido por millar. Entrega a domicilio.',
+  telefono:'228 123 4567', direccion:'Camino a las galeras, El Castillo', lema:'Oficio y calidad',
+  color:'#a04000', diseno:'ladrillo'
+};
+
+/* =================== UTILIDADES =================== */
+const $ = id => document.getElementById(id);
+const MXN = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+const num = n => Number(n).toLocaleString('es-MX',{maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hoy(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function fechaBonita(f){ if(!/^\d{4}-\d{2}-\d{2}$/.test(f)) return f||'Sin fecha'; const [y,m,d]=f.split('-'); return `${d}/${m}/${y}`; }
+function slug(s){ return (String(s||'tarjeta').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').toLowerCase())||'tarjeta'; }
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---- canvas ---- */
+function hexRgb(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(x=>x+x).join(''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function shade(h,a){ const t=a<0?0:255, p=Math.abs(a); return '#'+hexRgb(h).map(v=>Math.round((t-v)*p+v).toString(16).padStart(2,'0')).join(''); }
+function rgba(h,al){ const [r,g,b]=hexRgb(h); return `rgba(${r},${g},${b},${al})`; }
+function fit(ctx,txt,maxW,size,weight,fam,min){
+  let s=size;
+  do{ ctx.font=`${weight} ${s}px ${fam}`; if(ctx.measureText(txt).width<=maxW) break; s-=2; }while(s>min);
+  if(s<min) s=min;
+  ctx.font=`${weight} ${s}px ${fam}`;   // v1.8: la letra puesta y el tamaño devuelto ahora coinciden
+  return s;
+}
+function wrap(ctx,txt,x,y,maxW,lh,maxL){
+  const words=String(txt).split(/\s+/).filter(Boolean); let line='', lines=[];
+  for(const w of words){ const t=line?line+' '+w:w; if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=w; } else line=t; }
+  if(line) lines.push(line);
+  if(lines.length>maxL){
+    lines=lines.slice(0,maxL); let l=lines[maxL-1];
+    while(l.length>1 && ctx.measureText(l+'…').width>maxW) l=l.slice(0,-1);
+    lines[maxL-1]=l+'…';
+  }
+  lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh,maxW));
+  return lines.length;
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+/* ===== LOGOTIPO: techo de galera de lámina + bloque de tabique =====
+   Una sola geometría (en un lienzo de 512x512) para el icono, la presentación,
+   el encabezado y las tarjetas. */
+const LOGO=(()=>{
+  const g={
+    roofL:'M60 240 L256 100 L256 136 L92 254 Z',
+    roofR:'M452 240 L256 100 L256 136 L420 254 Z',
+    truss:'M152 254 L256 180 L360 254 M256 180 L256 252',
+    left:'M120 270 L178 250 L178 420 L120 442 Z',
+    front:'M178 250 L392 250 L392 420 L178 420 Z',
+    stripes:'', mortar:''
+  };
+  for(let i=1;i<10;i++){
+    const t=i/10, x1=60+196*t, y1=240-140*t, x2=92+164*t, y2=254-118*t;
+    g.stripes+=`M${x1} ${y1} L${x2} ${y2} M${512-x1} ${y1} L${512-x2} ${y2} `;
+  }
+  for(let r=0;r<5;r++){
+    const y0=250+34*r;
+    if(r>0) g.mortar+=`M178 ${y0} L392 ${y0} `;
+    const off=(r%2)?27:0;
+    for(let x=178+off+54;x<392-4;x+=54) g.mortar+=`M${x} ${y0} L${x} ${y0+34} `;
+  }
+  return g;
+})();
+const ICON_COL={roof:'#d97a42',stripe:'#7e3517',left:'#a64d27',front:'#cf6c3b',mortar:'#5e2510'};
+function logoSVG(conFondo){
+  const c=ICON_COL;
+  const fondo=conFondo
+    ? `<defs><linearGradient id="bgI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c3520"/><stop offset="1" stop-color="#20120a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bgI)"/>`
+    : '';
+  const vb=conFondo?'0 0 512 512':'50 90 412 362';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${fondo}
+    <path d="${LOGO.truss}" fill="none" stroke="${c.roof}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${LOGO.left}" fill="${c.left}" stroke="${c.mortar}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="${LOGO.front}" fill="${c.front}" stroke="${c.mortar}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="${LOGO.mortar}" fill="none" stroke="${c.mortar}" stroke-width="6"/>
+    <path d="${LOGO.roofL} ${LOGO.roofR}" fill="${c.roof}" stroke="${c.stripe}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="${LOGO.stripes}" fill="none" stroke="${c.stripe}" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+}
+function claro(hex){ const [r,g,b]=hexRgb(hex); return (0.299*r+0.587*g+0.114*b)>150; }
+/* logotipo de un solo color para las tarjetas (alto ≈ 0.87 × ancho) */
+function logo(ctx,x,y,w,color){
+  const s=w/392, linea=claro(color)?'rgba(0,0,0,.30)':'rgba(255,255,255,.35)';
+  ctx.save(); ctx.translate(x-60*s,y-100*s); ctx.scale(s,s);
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.strokeStyle=color; ctx.lineWidth=12; ctx.stroke(new Path2D(LOGO.truss));
+  ctx.fillStyle=color;
+  ctx.globalAlpha=0.72; ctx.fill(new Path2D(LOGO.left)); ctx.globalAlpha=1;
+  ctx.fill(new Path2D(LOGO.front));
+  ctx.strokeStyle=linea; ctx.lineWidth=6; ctx.stroke(new Path2D(LOGO.mortar));
+  ctx.fill(new Path2D(LOGO.roofL+' '+LOGO.roofR));
+  ctx.lineWidth=4; ctx.stroke(new Path2D(LOGO.stripes));
+  ctx.restore();
+}
+/* camión de volteo visto de lado (largo = w, alto ≈ 0.52 × w); cargado = con tabiques en la caja */
+function camion(ctx,x,y,w,color,cargado){
+  const u=w, P=(a,b)=>[x+a*u,y+b*u];
+  const poly=(pts,fill)=>{ ctx.beginPath(); pts.forEach(([a,b],i)=>{ const [px,py]=P(a,b); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }); ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); };
+  const oscuro=shade(color,-0.35), vidrio=claro(color)?'rgba(0,0,0,.25)':'rgba(255,255,255,.55)';
+  ctx.save();
+  if(cargado){ // tabiques apilados sobre la caja
+    const cols=['#c8693d','#b5552b','#d9824f'];
+    for(let r=0;r<3;r++) for(let i=0;i<6-r;i++){
+      ctx.fillStyle=cols[(i+r)%3];
+      const [bx,by]=P(0.07+r*0.045+i*0.09,0.02-r*0.045);
+      ctx.fillRect(bx,by,0.085*u,0.04*u);
+    }
+  }
+  poly([[0.02,0.07],[0.64,0.07],[0.62,0.36],[0.06,0.36]],color);           // caja (tolva)
+  ctx.strokeStyle=oscuro; ctx.lineWidth=Math.max(1,0.012*u);
+  for(let i=1;i<5;i++){ const [ax,ay]=P(0.02+i*0.124,0.09), [bx,by]=P(0.03+i*0.12,0.34); ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); }
+  poly([[0.68,0.36],[0.68,0.10],[0.84,0.10],[0.96,0.22],[0.98,0.36]],color);  // cabina
+  poly([[0.72,0.14],[0.83,0.14],[0.91,0.22],[0.72,0.22]],vidrio);             // ventana
+  poly([[0.0,0.36],[1.0,0.36],[1.0,0.41],[0.0,0.41]],oscuro);                 // chasis
+  [0.17,0.33,0.84].forEach(a=>{                                               // llantas
+    const [cx,cy]=P(a,0.43);
+    ctx.beginPath(); ctx.arc(cx,cy,0.078*u,0,Math.PI*2); ctx.fillStyle='#262626'; ctx.fill();
+    ctx.lineWidth=Math.max(1,0.01*u); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,0.032*u,0,Math.PI*2); ctx.fillStyle='#9a9a9a'; ctx.fill();
+  });
+  ctx.restore();
+}
+/* icono de la pestaña y del acceso directo en pantalla de inicio */
+function ponerIconos(){
+  const svg=logoSVG(true);
+  $('fav').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const img=new Image();
+  img.onload=()=>{ try{
+    const cv=document.createElement('canvas'); cv.width=cv.height=180;
+    cv.getContext('2d').drawImage(img,0,0,180,180);
+    $('touch-icon').href=cv.toDataURL('image/png');
+  }catch(e){} };
+  img.src=$('fav').href;
+  $('hdr-logo').innerHTML=svg;
+  $('splash-logo').innerHTML=logoSVG(false);
+}
+function iniciarPresentacion(){
+  const sp=$('splash'); let cerrado=false;
+  const cerrar=()=>{ if(cerrado) return; cerrado=true; sp.classList.add('hide'); setTimeout(()=>sp.remove(),700); };
+  sp.addEventListener('click',cerrar);
+  setTimeout(cerrar,SPLASH_MS);
+}
+/* muro de tabique dentro de un rectángulo */
+function muro(ctx,x0,y0,w,h,bw,bh,g,c1,c2,mortero){
+  ctx.save(); ctx.beginPath(); ctx.rect(x0,y0,w,h); ctx.clip();
+  if(mortero){ ctx.fillStyle=mortero; ctx.fillRect(x0,y0,w,h); }
+  let r=0;
+  for(let y=y0;y<y0+h;y+=bh+g,r++){
+    const off=(r%2)?-bw/2:0; let i=0;
+    for(let x=x0+off;x<x0+w;x+=bw+g,i++){ ctx.fillStyle=((i+r)%3===0)?c2:c1; ctx.fillRect(x,y,bw,bh); }
+  }
+  ctx.restore();
+}
+/* bloque de textos común a todos los diseños; devuelve la Y final */
+function bloque(ctx,d,o){
+  const fam=o.serif?SERIF:SANS, al=o.align||'left', mw=o.w;
+  ctx.textAlign=al; ctx.textBaseline='alphabetic';
+  let y=o.y;
+  if(o.lema && d.lema){
+    ctx.fillStyle=o.lemaColor||o.accent; fit(ctx,d.lema.toUpperCase(),mw,22,'700',fam,14);
+    ctx.fillText(d.lema.toUpperCase(),o.x,y+22,mw); y+=38;
+  }
+  const nom=d.nombre||'Mi galera';
+  const s=fit(ctx,nom,mw,o.ts||64,'800',fam,28);
+  ctx.fillStyle=o.title; ctx.fillText(nom,o.x,y+s*0.85,mw); y+=s+8;
+  if(d.duenio){
+    ctx.fillStyle=o.text; fit(ctx,'Prop. '+d.duenio,mw,30,'600',fam,18);
+    ctx.fillText('Prop. '+d.duenio,o.x,y+26,mw); y+=40;
+  }
+  if(d.servicios){
+    ctx.fillStyle=o.text; ctx.font=`400 27px ${fam}`;
+    const n=wrap(ctx,d.servicios,o.x,y+24,mw,35,2); y+=n*35+6;
+  }
+  ctx.fillStyle=o.accent;
+  const lx= al==='center'? o.x-60 : al==='right'? o.x-120 : o.x;
+  ctx.fillRect(lx,y+6,120,5); y+=30;
+  if(d.telefono){
+    ctx.fillStyle=o.title; fit(ctx,'Tel. '+d.telefono,mw,40,'800',fam,22);
+    ctx.fillText('Tel. '+d.telefono,o.x,y+36,mw); y+=50;
+  }
+  if(d.direccion){
+    ctx.fillStyle=o.text; fit(ctx,d.direccion,mw,25,'400',fam,16);
+    ctx.fillText(d.direccion,o.x,y+22,mw); y+=32;
+  }
+  return y;
+}
+
+/* =================== DISEÑOS DE TARJETA =================== */
+const DISENOS = [
+  { id:'ladrillo', nombre:'Ladrillo', draw(ctx,d,c){
+      const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,shade(c,-0.3)); g.addColorStop(1,shade(c,0.12));
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      ctx.save(); ctx.globalAlpha=0.13; muro(ctx,700,0,350,H,110,40,8,'#fff','#fff',null); ctx.restore();
+      logo(ctx,60,55,70,'#fff');
+      if(d.lema){
+        const t=d.lema.toUpperCase(); ctx.font=`700 22px ${SANS}`;
+        const tw=Math.min(ctx.measureText(t).width,480);
+        rr(ctx,150,58,tw+36,46,23); ctx.fillStyle='rgba(255,255,255,.2)'; ctx.fill();
+        ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,168,89,480);
+      }
+      ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(0,H-14,W,14);
+      bloque(ctx,d,{x:60,y:150,w:620,title:'#fff',text:'rgba(255,255,255,.92)',accent:shade(c,0.6)});
+  }},
+  { id:'sobria', nombre:'Galera sobria', draw(ctx,d,c){
+      ctx.fillStyle='#1d1510'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=c; ctx.fillRect(0,0,16,H);
+      ctx.strokeStyle=rgba(shade(c,0.4),0.55); ctx.lineWidth=2; ctx.strokeRect(40,30,W-70,H-60);
+      logo(ctx,W-170,62,95,shade(c,0.3));
+      bloque(ctx,d,{x:85,y:75,w:740,title:shade(c,0.6),text:'#efe4d8',accent:shade(c,0.35),lema:true});
+  }},
+  { id:'muro', nombre:'Muro de tabique', draw(ctx,d,c){
+      muro(ctx,0,0,W,H,120,44,8,c,shade(c,-0.18),shade(c,0.55));
+      ctx.save(); ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=24; ctx.shadowOffsetY=8;
+      rr(ctx,110,55,830,490,18); ctx.fillStyle='#fffaf3'; ctx.fill(); ctx.restore();
+      bloque(ctx,d,{x:W/2,y:105,w:740,align:'center',title:shade(c,-0.3),text:'#3a2a20',accent:c,lema:true});
+  }},
+  { id:'minimal', nombre:'Franja limpia', draw(ctx,d,c){
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=c; ctx.fillRect(0,0,270,H);
+      ctx.fillStyle=shade(c,-0.25); ctx.fillRect(270,0,8,H);
+      logo(ctx,80,170,110,'#fff');
+      if(d.lema){ ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font=`700 24px ${SANS}`; wrap(ctx,d.lema.toUpperCase(),135,330,210,32,3); }
+      bloque(ctx,d,{x:320,y:100,w:680,title:shade(c,-0.25),text:'#3b3b3b',accent:c});
+  }},
+  { id:'flete', nombre:'Fletes y acarreos', draw(ctx,d,c){
+      ctx.fillStyle='#f6efe4'; ctx.fillRect(0,0,W,H);
+      // carretera con línea amarilla
+      ctx.fillStyle='#3a3a3a'; ctx.fillRect(0,478,W,H-478);
+      ctx.fillStyle='#55504a'; ctx.fillRect(0,478,W,8);
+      ctx.save(); ctx.strokeStyle='#f2c14e'; ctx.lineWidth=8; ctx.setLineDash([46,30]);
+      ctx.beginPath(); ctx.moveTo(0,545); ctx.lineTo(W,545); ctx.stroke(); ctx.restore();
+      camion(ctx,600,286,410,c,true);
+      bloque(ctx,d,{x:60,y:60,w:520,title:shade(c,-0.35),text:'#3a2a20',accent:c,lema:true});
+  }},
+  { id:'horno', nombre:'Boca del horno', draw(ctx,d,c){
+      ctx.fillStyle='#16100c'; ctx.fillRect(0,0,W,H);
+      const cx=850, top=240, r=130;
+      ctx.beginPath(); ctx.moveTo(cx-r,H); ctx.lineTo(cx-r,top); ctx.arc(cx,top,r,Math.PI,0); ctx.lineTo(cx+r,H); ctx.closePath();
+      const rg=ctx.createRadialGradient(cx,H-60,10,cx,H-60,320);
+      rg.addColorStop(0,'#fff3c4'); rg.addColorStop(0.3,'#ffb347'); rg.addColorStop(0.65,shade(c,0.1)); rg.addColorStop(1,shade(c,-0.55));
+      ctx.fillStyle=rg; ctx.fill();
+      ctx.save(); ctx.strokeStyle=shade(c,0.15); ctx.lineWidth=26; ctx.setLineDash([34,6]);
+      ctx.beginPath(); ctx.moveTo(cx-r-13,H); ctx.lineTo(cx-r-13,top); ctx.arc(cx,top,r+13,Math.PI,0); ctx.lineTo(cx+r+13,H); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle='rgba(255,179,71,.25)'; ctx.fillRect(0,H-6,W,6);
+      bloque(ctx,d,{x:60,y:80,w:580,title:'#ffd7a3',text:'#efe2d3',accent:'#ffb347',lema:true});
+  }},
+  { id:'volteo', nombre:'Camión de volteo', draw(ctx,d,c){
+      const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,shade(c,-0.45)); g.addColorStop(1,shade(c,-0.1));
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      // franja de precaución
+      ctx.save(); ctx.beginPath(); ctx.rect(0,H-34,W,34); ctx.clip();
+      ctx.fillStyle='#f2c14e'; ctx.fillRect(0,H-34,W,34); ctx.fillStyle='#1d1d1d';
+      for(let x=-40;x<W+40;x+=56){ ctx.beginPath(); ctx.moveTo(x,H); ctx.lineTo(x+28,H); ctx.lineTo(x+62,H-34); ctx.lineTo(x+34,H-34); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      // camión grande translúcido
+      ctx.save(); ctx.globalAlpha=0.16; camion(ctx,560,170,520,'#ffffff',false); ctx.restore();
+      camion(ctx,60,52,130,'#ffffff',false);
+      bloque(ctx,d,{x:60,y:150,w:640,title:'#fff',text:'rgba(255,255,255,.92)',accent:'#f2c14e'});
+      if(d.lema){ ctx.fillStyle='#f2c14e'; ctx.textAlign='left'; fit(ctx,d.lema.toUpperCase(),420,24,'800',SANS,14); ctx.fillText(d.lema.toUpperCase(),215,98,420); }
+  }},
+  { id:'sello', nombre:'Sello artesanal', draw(ctx,d,c){
+      ctx.fillStyle='#f4e8d4'; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle=c; ctx.lineWidth=6; ctx.strokeRect(24,24,W-48,H-48);
+      ctx.lineWidth=2; ctx.strokeRect(40,40,W-80,H-80);
+      ctx.fillStyle=c;
+      [[40,40],[W-40,40],[40,H-40],[W-40,H-40]].forEach(([x,y])=>{
+        ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI/4); ctx.fillRect(-9,-9,18,18); ctx.restore();
+      });
+      logo(ctx,W/2-30,68,60,c);
+      bloque(ctx,d,{x:W/2,y:125,w:820,align:'center',serif:true,title:shade(c,-0.35),text:'#3b2a1e',accent:c,lema:true});
+  }}
+];
+
+/* =================== DINERO EXACTO (centavos y piezas enteros) ===================
+   En el teléfono se guardan pesos (máx. 2 decimales) y millares (máx. 3 decimales).
+   Todo cálculo se hace en ENTEROS: centavos = pesos×100, piezas = millares×1000.
+   Redondeo único: half-up simétrico (0.5 se aleja del cero), una sola división por resultado.
+   Cada total mostrado es suma/resta de los mismos enteros que se muestran → siempre cuadra. */
+const MAX_PESOS = 999999999.99;               // tope por campo
+const MAX_MILLARES = 1000000;                 // tope de millares / cantidades
+const C = x => Math.round((+x || 0) * 100);   // pesos  → centavos
+const P = x => Math.round((+x || 0) * 1000);  // millares → piezas
+const sinMenosCero = n => (n === 0 ? 0 : n);
+function mulDiv(a, m, b) {                    // a×m÷b exacto (BigInt), half-up simétrico
+  const A = BigInt(a) * BigInt(m), B = BigInt(b);
+  if (B <= 0n) throw new Error('divisor');
+  const neg = A < 0n, abs = neg ? -A : A;
+  const q = (abs * 2n + B) / (2n * B);
+  return sinMenosCero(Number(neg ? -q : q));
+}
+const divArriba = (a, b) => Number((BigInt(a) + BigInt(b) - 1n) / BigInt(b));
+const esExacta = (a, m, b) => (BigInt(a) * BigInt(m)) % BigInt(b) === 0n;
+const miles = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function fmtC(c) {                            // centavos → "$1,234.56" (nunca "-$0.00")
+  c = sinMenosCero(Math.trunc(c || 0));
+  const a = Math.abs(c);
+  return (c < 0 ? '-' : '') + '$' + miles(String(Math.floor(a / 100))) + '.' + String(a % 100).padStart(2, '0');
+}
+function fmtP(p) {                            // piezas → millares "1,234.5"
+  p = sinMenosCero(Math.trunc(p || 0));
+  const a = Math.abs(p), dec = String(a % 1000).padStart(3, '0').replace(/0+$/, '');
+  return (p < 0 ? '-' : '') + miles(String(Math.floor(a / 1000))) + (dec ? '.' + dec : '');
+}
+const fmtPplano = p => fmtP(p).replace(/,/g, '');   // para volver a escribirlo en un campo
+function fmtPct(num, den) {                   // num/den en % con 2 decimales, half-up
+  if (!den) return '0';
+  const c = mulDiv(num, 10000, den);
+  const a = Math.abs(c), d = String(a % 100).padStart(2, '0').replace(/0+$/, '');
+  return (c < 0 ? '-' : '') + miles(String(Math.floor(a / 100))) + (d ? '.' + d : '');
+}
+/* Lectura de números escritos a mano (México).
+   Acepta "1500", "1,500", "1,500.50", "1.500,50", "1500,5", "$ 1 500".
+   Rechaza con mensaje (nunca los convierte en 0 a escondidas): negativos, letras, "1e5", decimales de más. */
+function leerNumero(txt, decMax, tipo) {
+  let s = String(txt == null ? '' : txt).replace(/[\s $]/g, '').replace(/^\+/, '');
+  if (s === '') return { vacio: true, entero: 0 };
+  if (/^-/.test(s)) return { error: 'no se aceptan números negativos' };
+  if (!/^[\d.,]+$/.test(s)) return { error: 'escribe solo números' };
+  const nC = (s.match(/,/g) || []).length, nP = (s.match(/\./g) || []).length;
+  let ent = s, dec = '';
+  if (nC && nP) {
+    const i = Math.max(s.lastIndexOf(','), s.lastIndexOf('.')), sd = s[i], sm = sd === ',' ? '.' : ',';
+    ent = s.slice(0, i); dec = s.slice(i + 1);
+    if (ent.includes(sd) || !new RegExp('^\\d{1,3}(\\' + sm + '\\d{3})+$').test(ent)) return { error: 'número mal escrito' };
+    ent = ent.split(sm).join('');
+  } else if (nC + nP > 1) {
+    const sep = nC ? ',' : '.';
+    if (!new RegExp('^\\d{1,3}(\\' + sep + '\\d{3})+$').test(s)) return { error: 'número mal escrito' };
+    ent = s.split(sep).join('');
+  } else if (nC + nP === 1) {
+    const sep = nC ? ',' : '.', [a, b] = s.split(sep);
+    const ambiguo = /^\d{3}$/.test(b) && /^[1-9]\d{0,2}$/.test(a);   // "1,500" / "1.500"
+    if (tipo === 'dinero' && ambiguo) {
+      if (sep === ',') { ent = a + b; }
+      else return { error: `¿${s} es ${a}.${b.slice(0, 2)} o ${a + b}? Escríbelo sin punto de miles` };
+    } else if (tipo !== 'dinero' && ambiguo && sep === ',') {
+      // v1.8: en dinero "1,500" = mil quinientos; en millares/cantidades antes valía 1.5 → se pregunta
+      return { error: `¿${s} es ${a}.${b.replace(/0+$/, '') || '0'} o ${a + b}? Escríbelo con punto decimal (${a}.${b.replace(/0+$/, '') || '0'}) o sin coma (${a + b})` };
+    } else { ent = a; dec = b; }
+  }
+  ent = ent.replace(/^0+(?=\d)/, '') || '0';
+  if (!/^\d+$/.test(ent) || !/^\d*$/.test(dec)) return { error: 'número mal escrito' };
+  if (dec.length > decMax) return { error: decMax === 2 ? 'máximo 2 decimales (centavos)' : decMax === 0 ? 'escribe un número entero' : `máximo ${decMax} decimales` };
+  const entero = Number(ent + dec.padEnd(decMax, '0'));
+  // v1.8: tope según el tipo, el MISMO que usa normalizar() al recargar (antes 2,000,000 millares
+  // se aceptaban al capturar y la hornada desaparecía al volver a abrir la app)
+  const tope = tipo === 'dinero' ? MAX_PESOS * 100 : tipo === 'millares' ? MAX_MILLARES * 1000 : MAX_MILLARES;
+  if (!Number.isSafeInteger(entero) || entero > tope)
+    return { error: tipo === 'dinero' ? 'número demasiado grande' : `máximo ${miles(String(MAX_MILLARES))}` };
+  return { entero };
+}
+const leerDinero   = t => leerNumero(t, 2, 'dinero');   // → centavos
+const leerMillares = t => leerNumero(t, 3, 'millares'); // → piezas
+const leerEntero   = t => leerNumero(t, 0, 'entero');
+/* Lee un campo; si tiene error lanza {id,msg} para avisar y no guardar nada. */
+function campo(id, lector, etiqueta) {
+  const r = lector($(id).value);
+  if (r.error) throw { id, msg: `${etiqueta}: ${r.error}` };
+  return r;
+}
+const sig = n => (typeof n === 'bigint' ? (n > 0n ? 'pos' : n < 0n ? 'neg' : '') : (n > 0 ? 'pos' : n < 0 ? 'neg' : ''));
+
+/* =================== FECHAS =================== */
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function esFecha(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number), f = new Date(y, m - 1, d);
+  return f.getFullYear() === y && f.getMonth() === m - 1 && f.getDate() === d;
+}
+function limpiarFecha(s) {                    // rescata "2026-10-5", "2026-11-01T18:00Z", "05/10/2026"; si no, ''
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), y, mo, d;
+  if (m) [, y, mo, d] = m; else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [, d, mo, y] = m; else return '';
+  const f = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return esFecha(f) ? f : '';
+}
+const aFecha=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const aTexto=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const sumarDias=(s,n)=>{ const d=aFecha(s); d.setDate(d.getDate()+n); return aTexto(d); };
+const lunesDe=s=>{ const d=aFecha(s); const k=(d.getDay()+6)%7; d.setDate(d.getDate()-k); return aTexto(d); };
+const fechaCorta=s=>{ const d=aFecha(s); return `${d.getDate()} ${MESES[d.getMonth()].slice(0,3)}`; };
+
+/* =================== DATOS =================== */
+function plantilla(){ return {hornadas:[], fletes:[], papelera:[], ultimoRespaldo:null, ultimoCambio:null, recordatorio:30, tarjeta:{...TARJETA_EJEMPLO}, font:'medium'}; }
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TIPOS_MOV=['viaje','gasto','reparacion'];
+const LIM={nombre:40,duenio:40,servicios:110,telefono:25,direccion:60,lema:35};
+const txt=(v,max)=>String(v==null?'':v).slice(0,max);
+const esISO=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v) && !isNaN(Date.parse(v));
+/* Normaliza datos guardados o importados. Redondea a centavos / milésimas y anota avisos
+   en lugar de cambiar montos a escondidas. */
+function normalizar(o, avisos=[]){
+  const d=plantilla();
+  const vistos=new Set();
+  const idOK=v=>{ const id=(typeof v==='string'&&/^[a-z0-9]{1,40}$/i.test(v)&&!vistos.has(v))?v:nid(); vistos.add(id); return id; };
+  const pesos=(v,donde)=>{
+    if(v===undefined||v===null||v==='') return 0;
+    if(typeof v!=='number'&&typeof v!=='string'){ avisos.push(`${donde}: tipo no válido → $0`); return 0; }
+    const x=+v;
+    if(!Number.isFinite(x)){ avisos.push(`${donde}: "${String(v).slice(0,20)}" no es número → $0`); return 0; }
+    if(x<0){ avisos.push(`${donde}: negativo (${x}) → $0`); return 0; }
+    const r=Math.min(Math.round(x*100),MAX_PESOS*100)/100;
+    if(r!==x) avisos.push(`${donde}: ${x} → ${r}`);
+    return r;
+  };
+  const mill=(v,donde)=>{
+    if(v===undefined||v===null||v==='') return 0;
+    if(typeof v!=='number'&&typeof v!=='string'){ avisos.push(`${donde}: tipo no válido → 0`); return 0; }
+    const x=+v;
+    if(!Number.isFinite(x)||x<0||x>MAX_MILLARES){ avisos.push(`${donde}: "${String(v).slice(0,20)}" no válido → 0`); return 0; }
+    return Math.round(x*1000)/1000;
+  };
+  const fecha=(v,donde)=>{ const f=limpiarFecha(v); if(f) return f; avisos.push(`${donde}: fecha "${String(v||'').slice(0,20)}" no válida → hoy`); return hoy(); };
+  const normHornada=(h,w)=>{
+    if(!h || typeof h!=='object') return null;
+    const millares=mill(h.millares,w+' millares');
+    if(P(millares)<=0){ avisos.push(`${w}: sin millares, no se cargó`); return null; }
+    let merma=mill(h.merma,w+' merma');
+    if(P(merma)>=P(millares)){ avisos.push(`${w}: merma mayor o igual que los millares → 0`); merma=0; }
+    let vendidos=(h.vendidos===null||h.vendidos===undefined||h.vendidos==='')?null:mill(h.vendidos,w+' vendidos');
+    if(vendidos!==null && P(vendidos)>P(millares)-P(merma)){ avisos.push(`${w}: vendidos mayor que los buenos → todos`); vendidos=null; }
+    return { id:idOK(h.id), fecha:fecha(h.fecha,w), millares, merma,
+      dias:Math.round(mill(h.dias,w+' días')), barro:pesos(h.barro,w+' barro'), combustible:pesos(h.combustible,w+' combustible'),
+      moldeo:pesos(h.moldeo,w+' moldeadores'), triqueros:pesos(h.triqueros,w+' flete'), otros:pesos(h.otros,w+' otros'),
+      precio:pesos(h.precio,w+' precio'), vendidos, nota:txt(h.nota,300) };
+  };
+  const normMov=(m,w)=>{
+    if(!m || typeof m!=='object' || !TIPOS_MOV.includes(m.tipo)){ avisos.push(`${w}: tipo desconocido, no se cargó`); return null; }
+    return { id:idOK(m.id), fecha:fecha(m.fecha,w), tipo:m.tipo,
+      material:txt(m.material,30), cantidad:mill(m.cantidad,w+' cantidad'), unidad:txt(m.unidad,15), cliente:txt(m.cliente,40),
+      compra:pesos(m.compra,w+' compra'), venta:pesos(m.venta,w+' venta'), combustible:pesos(m.combustible,w+' diésel'),
+      casetas:pesos(m.casetas,w+' casetas'), ayudante:pesos(m.ayudante,w+' ayudante'), otros:pesos(m.otros,w+' otros'),
+      concepto:txt(m.concepto,60), taller:txt(m.taller,40), monto:pesos(m.monto,w+' monto'), nota:txt(m.nota,120) };
+  };
+  if(o && Array.isArray(o.hornadas)) o.hornadas.forEach((h,i)=>{ const x=normHornada(h,`Hornada ${i+1}`); if(x) d.hornadas.push(x); });
+  if(o && Array.isArray(o.fletes)) o.fletes.forEach((m,i)=>{ const x=normMov(m,`Movimiento ${i+1}`); if(x) d.fletes.push(x); });
+  if(o && Array.isArray(o.papelera)){
+    o.papelera.forEach((p,i)=>{
+      if(!p || typeof p!=='object' || !['hornada','flete'].includes(p.tipo)){ avisos.push(`Papelera ${i+1}: no válido, no se cargó`); return; }
+      const item=p.tipo==='hornada'?normHornada(p.item,`Papelera ${i+1}`):normMov(p.item,`Papelera ${i+1}`);
+      if(item) d.papelera.push({ id:idOK(p.id), tipo:p.tipo, borrado:esISO(p.borrado)?p.borrado:new Date().toISOString(), item });
+    });
+  }
+  if(o && esISO(o.ultimoRespaldo)) d.ultimoRespaldo=o.ultimoRespaldo;
+  if(o && esISO(o.ultimoCambio)) d.ultimoCambio=o.ultimoCambio;
+  if(o && (o.recordatorio===30||o.recordatorio===60)) d.recordatorio=o.recordatorio;
+  if(o && o.tarjeta && typeof o.tarjeta==='object'){
+    Object.keys(d.tarjeta).forEach(k=>{ if(typeof o.tarjeta[k]==='string') d.tarjeta[k]=txt(o.tarjeta[k],LIM[k]||20); });
+  }
+  if(o && typeof o.galera==='string') d.tarjeta.nombre=txt(o.galera,40);       // respaldo v1.0
+  if(o && typeof o.telefono==='string') d.tarjeta.telefono=txt(o.telefono,25);
+  if(o && ['small','medium','large'].includes(o.font)) d.font=o.font;
+  if(d.tarjeta.nombre==='Galera Don Mateo') d.tarjeta.nombre=TARJETA_EJEMPLO.nombre;
+  if(d.tarjeta.duenio==='Mateo Hernández') d.tarjeta.duenio=TARJETA_EJEMPLO.duenio;
+  if(d.tarjeta.direccion==='Camino a las galeras s/n') d.tarjeta.direccion=TARJETA_EJEMPLO.direccion;
+  if(!/^#[0-9a-f]{6}$/i.test(d.tarjeta.color)) d.tarjeta.color=TARJETA_EJEMPLO.color;
+  if(!DISENOS.some(x=>x.id===d.tarjeta.diseno)) d.tarjeta.diseno=TARJETA_EJEMPLO.diseno;
+  return d;
+}
+let soloLectura=false, datosDanados=false;
+function cargar(){
+  let r; try{ r=localStorage.getItem(KEY); }catch(e){ return plantilla(); }
+  if(!r) return plantilla();
+  try{ return normalizar(JSON.parse(r)); }
+  catch(e){   // datos dañados: se aparta una copia ANTES de que algo los sobrescriba
+    datosDanados=true;
+    try{ localStorage.setItem(KEY+'_danado_'+Date.now(), r); }catch(_){ soloLectura=true; }
+    return plantilla();
+  }
+}
+let avisoGuardado=false;
+function guardar(){
+  clearTimeout(saveT);
+  if(soloLectura){ avisar('⚠️ Tus datos anteriores están dañados y no se pudieron apartar. No se guardará nada para no perderlos. Carga tu último respaldo o pide ayuda.'); return false; }
+  try{
+    const f=firmaRegistros(); if(f!==firmaPrevia){ firmaPrevia=f; data.ultimoCambio=new Date().toISOString(); }
+    const j=JSON.stringify(data); localStorage.setItem(KEY,j); avisoGuardado=false;
+    espejoNativo(j); return true; }
+  catch(e){ if(!avisoGuardado){ avisoGuardado=true; avisar('⚠️ No se pudo guardar en este teléfono (memoria llena o bloqueada).\nGuarda un respaldo en la pestaña Respaldo.'); } return false; }
+}
+/* copia de los datos en un archivo privado de la app Android (por si el almacenamiento del WebView se daña) */
+function espejoNativo(j){ try{ if(window.BarroNativo&&typeof window.BarroNativo.postMessage==='function') window.BarroNativo.postMessage(JSON.stringify({accion:'espejo',json:j})); }catch(e){} }
+let saveT;
+function guardarLuego(){ clearTimeout(saveT); saveT=setTimeout(guardar,500); }
+let data=cargar();
+/* huella de los registros: si cambia, hubo algo nuevo desde el último respaldo */
+function firmaRegistros(){ try{ return JSON.stringify([data.hornadas,data.fletes,data.papelera]); }catch(e){ return ''; } }
+let firmaPrevia=firmaRegistros();
+
+/* =================== VENTANAS PROPIAS (sustituyen alert/confirm/prompt) =================== */
+/* v1.8: area:true = cuadro de texto grande (pegar respaldo); nodo = elemento extra (imagen, texto para copiar) */
+function ventana(msg,{input=false,area=false,valor='',aceptar='Aceptar',cancelar='Cancelar',peligro=false,soloOk=false,nodo=null}={}){
+  return new Promise(res=>{
+    const prev=document.activeElement;
+    const w=document.createElement('div'); w.className='modal'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
+    const campoHtml=area?'<textarea class="modal-in modal-area" autocomplete="off" spellcheck="false"></textarea>'
+      :input?'<input type="text" inputmode="decimal" autocomplete="off" class="modal-in">':'';
+    w.innerHTML=`<div class="modal-box"><p class="modal-msg"></p><div class="modal-extra"></div>${campoHtml}
+      <div class="row modal-btns">${soloOk?'':'<button class="btn btn-sec" data-r="0"></button>'}<button class="btn ${peligro?'btn-danger':''}" data-r="1"></button></div></div>`;
+    w.querySelector('.modal-msg').textContent=msg;
+    if(nodo) w.querySelector('.modal-extra').appendChild(nodo);
+    const i=w.querySelector('.modal-in'); if(i) i.value=valor;
+    const b0=w.querySelector('[data-r="0"]'), b1=w.querySelector('[data-r="1"]');
+    if(b0) b0.textContent=cancelar; b1.textContent=soloOk?'Entendido':aceptar;
+    const cerrar=v=>{ w.remove(); document.removeEventListener('keydown',tecla); try{ prev&&prev.focus(); }catch(e){} res(v); };
+    const tecla=e=>{ if(e.key==='Escape') cerrar(i?null:false); if(e.key==='Enter'&&i&&!area&&document.activeElement===i) cerrar(i.value); };
+    w.addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b) return; cerrar(b.dataset.r==='1' ? (i?i.value:true) : (i?null:false)); });
+    document.addEventListener('keydown',tecla);
+    document.body.appendChild(w); (i||b1).focus(); if(i&&!area) i.select();
+  });
+}
+const preguntar=(msg,op)=>ventana(msg,op);
+const avisar=msg=>ventana(msg,{soloOk:true});
+
+/* =================== HORNADAS ===================
+   costo por millar   = inversión×1000÷buenos (≈ si no es división exacta)
+   costo de lo vendido= inversión×vendidos÷buenos (redondeado UNA vez)
+   ganancia vendido   = ingresos − costo de lo vendido
+   ganancia si todo   = precio×buenos − inversión (exacta)
+   ganancia por millar= precio − costo por millar mostrado
+   punto de equilibrio= millares mínimos (redondeo hacia ARRIBA) para recuperar la inversión */
+function calc(h){
+  // h.triqueros = FLETE / ACARREO (el nombre interno se conserva para que los respaldos anteriores sigan funcionando)
+  const inv=C(h.barro)+C(h.combustible)+C(h.moldeo)+C(h.triqueros)+C(h.otros);
+  const quem=P(h.millares), merma=Math.min(P(h.merma),quem), buenos=quem-merma;
+  const vend=(h.vendidos===null||h.vendidos===undefined)?buenos:Math.min(P(h.vendidos),buenos);
+  const precio=C(h.precio), hayBuenos=buenos>0, conPrecio=precio>0&&hayBuenos;
+  const cm=hayBuenos?mulDiv(inv,1000,buenos):null;
+  const costoVend=hayBuenos?mulDiv(inv,vend,buenos):0;
+  const ingresos=precio>0?mulDiv(precio,vend,1000):null;
+  const ingresosTodo=precio>0?mulDiv(precio,buenos,1000):null;
+  const equilibrio=precio>0?divArriba(inv*1000,precio):null;
+  return {
+    inv, quem, merma, buenos, vend, patio:buenos-vend, precio,
+    cm, cmExacto:hayBuenos?esExacta(inv,1000,buenos):true,
+    gm:conPrecio?precio-cm:null, costoVend, ingresos, ingresosTodo,
+    gv:conPrecio?ingresos-costoVend:null, gTodo:conPrecio?ingresosTodo-inv:null,
+    recuperado:precio>0?ingresos-inv:null,
+    equilibrio, alcanza:equilibrio!==null&&equilibrio<=buenos,
+    margenNum:conPrecio?BigInt(precio)*BigInt(buenos)-BigInt(inv)*1000n:null,
+    margenDen:conPrecio?BigInt(precio)*BigInt(buenos):null,
+    pctMermaNum:merma, pctMermaDen:quem,
+    perdidaTotal:!hayBuenos&&inv>0
+  };
+}
+function resumenHornadas(lista){
+  const s={inv:0,buenos:0,patio:0,gan:0,conPrecio:0,ingresos:0};
+  lista.forEach(h=>{ const r=calc(h); s.inv+=r.inv; s.buenos+=r.buenos; s.patio+=r.patio;
+    if(r.ingresos!==null) s.ingresos+=r.ingresos; if(r.gv!==null){ s.gan+=r.gv; s.conPrecio++; } });
+  s.costoProm=s.buenos>0?mulDiv(s.inv,1000,s.buenos):null;
+  s.caja=s.ingresos-s.inv;   // dinero que entró − dinero que salió
+  return s;
+}
+function leerForm(){
+  const D=(id,et)=>campo(id,leerDinero,et).entero/100;
+  const M=(id,et)=>campo(id,leerMillares,et).entero/1000;
+  const vr=campo('h-vendidos',leerMillares,'Millares vendidos');
+  return { id:nid(), fecha:esFecha($('h-fecha').value)?$('h-fecha').value:hoy(),
+    millares:M('h-millares','Millares quemados'), merma:M('h-merma','Merma'),
+    dias:campo('h-dias',leerEntero,'Días de secado').entero,
+    barro:D('h-barro','Barro'), combustible:D('h-combustible','Leña / combustible'), moldeo:D('h-moldeo','Moldeadores'),
+    triqueros:D('h-triqueros','Flete / acarreo'), otros:D('h-otros','Otros gastos'), precio:D('h-precio','Precio de venta'),
+    vendidos: vr.vacio?null:vr.entero/1000, nota:txt($('h-nota').value.trim(),300) };
+}
+function kpiHtml(k,v,cls='',full=false){ return `<div class="kpi${full?' full':''}"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`; }
+function estadoHtml(r){
+  if(r.margenNum===null) return '';
+  if(r.margenNum>0n) return `<div class="badge-estado ok">✅ Hornada rentable</div>`;
+  if(r.margenNum===0n) return `<div class="badge-estado neu">➖ Ni gana ni pierde</div>`;
+  return `<div class="badge-estado bad">⚠️ Pérdida: el precio no cubre el costo</div>`;
+}
+function mostrarResultado(h){
+  const r=calc(h), ap=r.cmExacto?'':'≈ ';
+  let html=estadoHtml(r)+kpiHtml('Inversión total',fmtC(r.inv))
+    +kpiHtml('Millares buenos',`${fmtP(r.buenos)}${r.merma?` <small class="neg">(−${fmtPct(r.merma,r.quem)}%)</small>`:''}`);
+  if(r.perdidaTotal){
+    html+=kpiHtml('Pérdida total',fmtC(-r.inv),'neg',true);
+  } else {
+    html+=kpiHtml('Costo por millar bueno',ap+fmtC(r.cm));
+    if(r.gm!==null){
+      html+=kpiHtml('Ganancia por millar',ap+fmtC(r.gm),sig(r.margenNum))
+        +kpiHtml('Margen de utilidad',fmtPct(r.margenNum,r.margenDen)+' %',sig(r.margenNum))
+        +kpiHtml('Punto de equilibrio',`${fmtP(r.equilibrio)} millares`)
+        +kpiHtml('Vendidos / en patio',`${fmtP(r.vend)} / ${fmtP(r.patio)}`)
+        +kpiHtml('Ingresos de lo vendido',fmtC(r.ingresos))
+        +kpiHtml('Ganancia de lo vendido',fmtC(r.gv),sig(r.gv))
+        +kpiHtml('Si vendes todo ganas',fmtC(r.gTodo),sig(r.gTodo))
+        +kpiHtml(r.recuperado>=0?'Ya recuperaste lo invertido y llevas':'Te falta recuperar',fmtC(Math.abs(r.recuperado)),r.recuperado>=0?'pos':'neg',true)
+        +`<div class="kpi full"><div class="k">${r.inv===0
+            ?'No anotaste gastos en esta hornada: todo lo que vendas es ganancia.'
+            :r.alcanza
+            ?`Vendiendo ${fmtP(r.equilibrio)} millares a ${fmtC(r.precio)} recuperas todo lo que invertiste; de ahí en adelante es ganancia.`
+            :`⚠️ Ni vendiendo los ${fmtP(r.buenos)} millares buenos a ${fmtC(r.precio)} recuperas lo invertido: necesitarías ${fmtP(r.equilibrio)} millares o subir el precio.`}</div></div>`
+        +(r.cmExacto?'':`<div class="kpi full"><div class="k">≈ significa redondeado al centavo. Los totales (ganancia de lo vendido, si vendes todo, recuperado) son exactos.</div></div>`);
+    } else {
+      html+=`<div class="kpi full"><div class="k">Escribe el precio de venta por millar para ver ganancia, margen y punto de equilibrio.</div></div>`;
+    }
+  }
+  $('res-kpis').innerHTML=html; $('resultado').style.display='block';
+  $('resultado').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function validar(h){
+  const q=P(h.millares), m=P(h.merma);
+  if(q<=0){ toast('Escribe cuántos millares quemaste'); $('h-millares').focus(); return false; }
+  if(m>=q){ toast('La merma debe ser menor que los millares quemados'); $('h-merma').focus(); return false; }
+  if(h.vendidos!==null && P(h.vendidos)>q-m){ toast(`Vendidos no puede ser mayor que ${fmtP(q-m)} millares buenos`); $('h-vendidos').focus(); return false; }
+  return true;
+}
+function conForm(fn){
+  return ()=>{ let h; try{ h=leerForm(); }catch(e){ if(e&&e.id){ toast('⚠️ '+e.msg); $(e.id).focus(); return; } throw e; }
+    if(validar(h)) fn(h); };
+}
+const H_CAMPOS=['h-millares','h-merma','h-dias','h-barro','h-combustible','h-moldeo','h-triqueros','h-otros','h-precio','h-vendidos','h-nota'];
+const guardarHornada=conForm(h=>{
+  data.hornadas.push(h);
+  if(guardar()) toast('Hornada guardada');
+  mostrarResultado(h); renderHist();
+  H_CAMPOS.filter(id=>id!=='h-precio').forEach(id=>$(id).value='');
+});
+const soloCalcular=conForm(h=>mostrarResultado(h));
+async function actualizarVendidos(id){
+  const h=data.hornadas.find(x=>x.id===id); if(!h) return;
+  const r=calc(h);
+  const resp=await preguntar(`¿Cuántos millares llevas vendidos de la hornada del ${fechaBonita(h.fecha)}?\nMillares buenos: ${fmtP(r.buenos)}`,{input:true,valor:fmtPplano(r.vend),aceptar:'Guardar'});
+  if(resp===null) return;
+  const v=leerMillares(resp);
+  if(v.error||v.vacio){ toast('⚠️ '+(v.error||'escribe un número')); return; }
+  if(v.entero>r.buenos){ toast(`⚠️ No puede ser mayor que ${fmtP(r.buenos)}`); return; }
+  h.vendidos=v.entero/1000; guardar(); renderHist(); toast('Vendidos actualizados');
+}
+async function borrarHornada(id){
+  const h=data.hornadas.find(x=>x.id===id); if(!h) return;
+  if(!await preguntar(`¿Mandar a la papelera la hornada del ${fechaBonita(h.fecha)} (${fmtP(P(h.millares))} millares)?\nPodrás restaurarla desde Respaldo → Papelera.`,{aceptar:'A la papelera'})) return;
+  aPapelera('hornada',h); data.hornadas=data.hornadas.filter(x=>x.id!==id);
+  guardar(); renderHist(); renderPapelera(); toast('Hornada enviada a la papelera');
+}
+let histMax=30;
+function renderHist(){
+  const lista=[...data.hornadas].sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||'') || b.id.localeCompare(a.id));
+  if(!lista.length){
+    $('resumen').innerHTML=''; $('historial').innerHTML='<p class="empty">Aún no hay hornadas guardadas.</p>';
+  } else {
+    const s=resumenHornadas(lista);
+    $('resumen').innerHTML=
+      kpiHtml('Hornadas',lista.length)+kpiHtml('Millares buenos',fmtP(s.buenos))+
+      kpiHtml('Costo promedio por millar',s.costoProm===null?'—':fmtC(s.costoProm))+
+      kpiHtml('Tabique en patio',`${fmtP(s.patio)} millares`)+
+      kpiHtml(`Ganancia de lo vendido (${s.conPrecio} con precio)`,fmtC(s.gan),sig(s.gan),true);
+    $('historial').innerHTML=lista.slice(0,histMax).map(h=>{
+      const r=calc(h);
+      const g=r.gv===null?'<span class="det">Sin precio de venta</span>'
+        :`<strong class="${sig(r.gv)}">Ganancia ${fmtC(r.gv)}</strong>`;
+      return `<div class="hist-item">
+        <div class="hist-head"><strong>📅 ${fechaBonita(h.fecha)} · ${fmtP(r.buenos)} millares buenos</strong>
+          <button class="btn btn-danger btn-small" data-borrar="${esc(h.id)}" aria-label="Borrar hornada del ${fechaBonita(h.fecha)}">Borrar</button></div>
+        <div>Costo por millar: <strong>${r.cm===null?'—':(r.cmExacto?'':'≈ ')+fmtC(r.cm)}</strong> · ${g}</div>
+        <div class="det">Vendidos ${fmtP(r.vend)} · En patio ${fmtP(r.patio)}${r.merma?` · Merma ${fmtP(r.merma)} (${fmtPct(r.merma,r.quem)}%)`:''}${r.precio?` · Venta ${fmtC(r.precio)}/millar`:''}${r.margenNum!==null?` · Margen ${fmtPct(r.margenNum,r.margenDen)}%`:''}</div>
+        <div class="det">Inversión ${fmtC(r.inv)}: barro ${fmtC(C(h.barro))} · leña ${fmtC(C(h.combustible))} · moldeadores ${fmtC(C(h.moldeo))} · flete ${fmtC(C(h.triqueros))} · otros ${fmtC(C(h.otros))}${h.dias?` · ${h.dias} días de secado`:''}</div>
+        ${h.nota?`<div class="det">📝 ${esc(h.nota)}</div>`:''}
+        ${r.patio>0?`<button class="btn btn-sec btn-small" style="margin-top:8px" data-vender="${esc(h.id)}">✏️ Actualizar vendidos</button>`:''}
+      </div>`;
+    }).join('')+(lista.length>histMax?`<button class="btn btn-sec" data-mas>Ver ${Math.min(30,lista.length-histMax)} más (de ${lista.length-histMax})</button>`:'');
+  }
+  infoDatos();
+}
+/* ---------- espacio, último respaldo, papelera ---------- */
+const LIMITE_CHARS=5000000;           // ~5 MB: lo mínimo que garantizan Chrome y el WebView de Android
+
+function infoDatos(){
+  $('info-datos').textContent=`Tienes ${data.hornadas.length} hornada(s), ${data.fletes.length} movimiento(s) de fletes y ${data.papelera.length} en la papelera.`;
+  let usados=0; try{ usados=JSON.stringify(data).length; }catch(e){}
+  const pct=Math.min(100,usados/LIMITE_CHARS*100);
+  const b=$('barra-uso'); b.style.width=Math.max(pct,1)+'%'; b.className=pct>=85?'alto':pct>=60?'medio':'';
+  // ritmo de uso: caracteres por día desde el registro más antiguo
+  const fechas=[...data.hornadas,...data.fletes].map(x=>x.fecha).filter(esFecha).sort();
+  let estim='Alcanza para muchos años de registros (unos 14,000 movimientos o más).';
+  if(fechas.length>=10){
+    const dias=Math.max(30,Math.round((aFecha(hoy())-aFecha(fechas[0]))/86400000)+1);
+    const porDia=usados/dias, restan=(LIMITE_CHARS-usados)/porDia/365;
+    estim= restan>=10 ? 'Al ritmo que llevas, alcanza para más de 10 años.' : `Al ritmo que llevas, alcanza para unos ${Math.max(0,restan).toFixed(1)} años más.`;
+  }
+  $('info-espacio').textContent=`Usado: ${(usados/1024).toFixed(0)} KB de unos ${(LIMITE_CHARS/1024/1024).toFixed(1)} MB (${pct.toFixed(1)} %). ${estim}`+
+    (pct>=60?' Te conviene guardar un respaldo y vaciar la papelera.':'');
+  renderAvisoRespaldo();
+}
+function diasSinRespaldo(){
+  if(!data.ultimoRespaldo) return null;
+  return Math.floor((Date.now()-Date.parse(data.ultimoRespaldo))/86400000);
+}
+function renderAvisoRespaldo(){
+  const hay=data.hornadas.length+data.fletes.length>0, d=diasSinRespaldo();
+  const f=data.ultimoRespaldo?new Date(data.ultimoRespaldo):null;
+  $('ultimo-respaldo').innerHTML= f
+    ? `Último respaldo: ${f.getDate()} de ${MESES[f.getMonth()]} ${f.getFullYear()} (${d===0?'hoy':d===1?'ayer':'hace '+d+' días'})`
+    : `<span class="neg">Todavía no has guardado ningún respaldo.</span>`;
+  const cambiosNuevos=!data.ultimoRespaldo || (data.ultimoCambio && Date.parse(data.ultimoCambio)>Date.parse(data.ultimoRespaldo));
+  const mostrar=hay && cambiosNuevos && (d===null || d>=data.recordatorio);
+  $('sel-recordatorio').value=String(data.recordatorio);
+  $('aviso-respaldo').innerHTML= mostrar
+    ? `<div class="aviso-top">⚠️ ${d===null?'Aún no guardas un respaldo de tus datos.':`Hace ${d} días que no guardas un respaldo.`} Si cambias o pierdes el teléfono, se pierde todo.
+        <button class="btn btn-sec" data-ir-respaldo>Guardar respaldo ahora</button></div>`
+    : '';
+}
+function aPapelera(tipo,item){ data.papelera.unshift({id:nid(), tipo, borrado:new Date().toISOString(), item}); }
+function descPapelera(p){
+  if(p.tipo==='hornada'){ const r=calc(p.item); return `🧱 Hornada del ${fechaBonita(p.item.fecha)} · ${fmtP(r.buenos)} millares buenos · inversión ${fmtC(r.inv)}`; }
+  return `${tituloMov(p.item)} · ${fechaBonita(p.item.fecha)} · ${fmtC(tot(p.item).neto)}`;
+}
+let papMax=30;
+function renderPapelera(){
+  const n=data.papelera.length;
+  $('pap-titulo').textContent=`🗑️ Papelera (${n})`;
+  if(!n){ $('papelera').innerHTML='<p class="empty">La papelera está vacía.</p>'; return; }
+  $('papelera').innerHTML=data.papelera.slice(0,papMax).map(p=>{
+    const b=new Date(p.borrado);
+    return `<div class="hist-item">
+      <div>${esc(descPapelera(p))}</div>
+      <div class="det">Borrado el ${b.getDate()} de ${MESES[b.getMonth()]} ${b.getFullYear()}</div>
+      <div class="pap-acciones">
+        <button class="btn btn-sec btn-small" data-restaurar="${esc(p.id)}">↩️ Restaurar</button>
+        <button class="btn btn-danger btn-small" data-eliminar="${esc(p.id)}">Eliminar para siempre</button>
+      </div></div>`;
+  }).join('')
+  +(n>papMax?`<button class="btn btn-sec" data-pap-mas>Ver más (${n-papMax})</button>`:'')
+  +`<div class="pap-acciones" style="margin-top:12px"><button class="btn btn-sec" data-restaurar-todo>↩️ Restaurar todo</button>
+     <button class="btn btn-danger" data-vaciar>Vaciar papelera</button></div>`;
+}
+function restaurar(id){
+  const i=data.papelera.findIndex(p=>p.id===id); if(i<0) return;
+  const p=data.papelera.splice(i,1)[0];
+  (p.tipo==='hornada'?data.hornadas:data.fletes).push(p.item);
+  guardar(); renderHist(); renderFletes(); renderPapelera(); infoDatos(); toast('Restaurado');
+}
+function restaurarTodo(){
+  if(!data.papelera.length) return;
+  data.papelera.forEach(p=>(p.tipo==='hornada'?data.hornadas:data.fletes).push(p.item));
+  data.papelera=[]; guardar(); renderHist(); renderFletes(); renderPapelera(); infoDatos(); toast('Todo restaurado');
+}
+/* Eliminar para siempre: DOS advertencias seguidas */
+async function dobleAviso(que){
+  if(!await preguntar(`¿Eliminar para siempre ${que}?`,{aceptar:'Eliminar',peligro:true})) return false;
+  return await preguntar(`⚠️ ÚLTIMO AVISO\n\nEsto NO se puede deshacer. ${que[0].toUpperCase()+que.slice(1)} se borrará para siempre de este teléfono y no podrás recuperarlo, salvo que lo tengas en un respaldo.\n\n¿Seguro que quieres eliminarlo?`,{aceptar:'Sí, eliminar para siempre',cancelar:'No, conservar',peligro:true});
+}
+async function eliminarDefinitivo(id){
+  const p=data.papelera.find(x=>x.id===id); if(!p) return;
+  if(!await dobleAviso(p.tipo==='hornada'?'esta hornada':'este movimiento')) return;
+  data.papelera=data.papelera.filter(x=>x.id!==id); guardar(); renderPapelera(); infoDatos(); toast('Eliminado para siempre');
+}
+async function vaciarPapelera(){
+  const n=data.papelera.length; if(!n) return;
+  if(!await dobleAviso(`todo lo que hay en la papelera (${n} registro${n===1?'':'s'})`)) return;
+  data.papelera=[]; guardar(); renderPapelera(); infoDatos(); toast('Papelera vaciada');
+}
+
+/* =================== FLETES (centavos) =================== */
+let tipoMov='viaje', semLunes=lunesDe(hoy()), diaSel=null;
+function tot(m){
+  const t={ingreso:0,compra:0,gasto:0,rep:0};
+  if(m.tipo==='viaje'){ t.ingreso=C(m.venta); t.compra=C(m.compra); t.gasto=C(m.combustible)+C(m.casetas)+C(m.ayudante)+C(m.otros); }
+  else if(m.tipo==='gasto') t.gasto=C(m.monto);
+  else t.rep=C(m.monto);
+  t.neto=t.ingreso-t.compra-t.gasto-t.rep;
+  return t;
+}
+function sumar(lista){
+  const s={ingreso:0,compra:0,gasto:0,rep:0,neto:0,viajes:0};
+  lista.forEach(m=>{ const t=tot(m); s.ingreso+=t.ingreso; s.compra+=t.compra; s.gasto+=t.gasto; s.rep+=t.rep; s.neto+=t.neto; if(m.tipo==='viaje') s.viajes++; });
+  return s;
+}
+function setTipo(t){
+  tipoMov=t;
+  document.querySelectorAll('#f-tipo .seg-btn').forEach(b=>{ const on=b.dataset.tipo===t; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+  $('f-viaje').hidden=t!=='viaje'; $('f-gasto').hidden=t!=='gasto'; $('f-rep').hidden=t!=='reparacion';
+  $('btn-guardar-mov').textContent= t==='viaje'?'💾 Guardar viaje': t==='gasto'?'💾 Guardar gasto':'💾 Guardar compostura';
+}
+const CAMPOS_VIAJE=['f-cantidad','f-cliente','f-compra','f-venta','f-combustible','f-casetas','f-ayudante','f-otros'];
+function leerMov(){
+  const D=(id,et)=>campo(id,leerDinero,et).entero/100;
+  const m={ id:nid(), fecha:esFecha($('f-fecha').value)?$('f-fecha').value:hoy(), tipo:tipoMov,
+    material:'', cantidad:0, unidad:'', cliente:'', compra:0, venta:0, combustible:0, casetas:0, ayudante:0, otros:0,
+    concepto:'', taller:'', monto:0, nota:txt($('f-nota').value.trim(),120) };
+  if(tipoMov==='viaje'){
+    Object.assign(m,{ material:txt($('f-material').value,30), cantidad:campo('f-cantidad',leerMillares,'Cantidad').entero/1000,
+      unidad:txt($('f-unidad').value,15), cliente:txt($('f-cliente').value.trim(),40),
+      compra:D('f-compra','Lo compré en'), venta:D('f-venta','Lo vendí / cobré en'),
+      combustible:D('f-combustible','Diésel / gasolina'), casetas:D('f-casetas','Casetas'), ayudante:D('f-ayudante','Ayudante'), otros:D('f-otros','Otros') });
+  } else if(tipoMov==='gasto'){
+    Object.assign(m,{ concepto:txt($('f-concepto').value,60), monto:D('f-monto-g','Monto') });
+  } else {
+    Object.assign(m,{ concepto:txt($('f-desc').value.trim(),60), taller:txt($('f-taller').value.trim(),40), monto:D('f-monto-r','Costo') });
+  }
+  return m;
+}
+function previewViaje(){
+  if(tipoMov!=='viaje') return;
+  try{ const t=tot({...leerMov(),tipo:'viaje'});
+    $('f-preview').innerHTML=`Te queda de este viaje: <span class="${sig(t.neto)}">${fmtC(t.neto)}</span>`;
+  }catch(e){ if(e&&e.id) $('f-preview').innerHTML=`<span class="neg">Revisa: ${esc(e.msg)}</span>`; else throw e; }
+}
+function guardarMov(){
+  let m; try{ m=leerMov(); }catch(e){ if(e&&e.id){ toast('⚠️ '+e.msg); $(e.id).focus(); return; } throw e; }
+  const t=tot(m);
+  if(m.tipo==='viaje' && t.ingreso+t.compra+t.gasto<=0){ toast('Escribe al menos lo que cobraste o lo que gastaste'); $('f-venta').focus(); return; }
+  if(m.tipo==='gasto' && t.gasto<=0){ toast('Escribe el monto del gasto'); $('f-monto-g').focus(); return; }
+  if(m.tipo==='reparacion' && (t.rep<=0 || !m.concepto)){ toast('Escribe qué se compuso y cuánto costó'); (m.concepto?$('f-monto-r'):$('f-desc')).focus(); return; }
+  data.fletes.push(m);
+  if(guardar()) toast(m.tipo==='viaje'?'Viaje guardado':m.tipo==='gasto'?'Gasto guardado':'Compostura guardada');
+  [...CAMPOS_VIAJE,'f-monto-g','f-desc','f-taller','f-monto-r','f-nota'].forEach(id=>$(id).value='');
+  previewViaje();
+  semLunes=lunesDe(m.fecha); diaSel=m.fecha; renderFletes(); infoDatos();
+}
+async function borrarMov(id){
+  const m=data.fletes.find(x=>x.id===id); if(!m) return;
+  if(!await preguntar(`¿Mandar a la papelera este movimiento del ${fechaBonita(m.fecha)} (${fmtC(tot(m).neto)})?\nPodrás restaurarlo desde Respaldo → Papelera.`,{aceptar:'A la papelera'})) return;
+  aPapelera('flete',m); data.fletes=data.fletes.filter(x=>x.id!==id);
+  guardar(); renderFletes(); renderPapelera(); infoDatos(); toast('Movimiento enviado a la papelera');
+}
+function tituloMov(m){
+  if(m.tipo==='viaje'){
+    const cant=m.cantidad?`${fmtP(P(m.cantidad))} ${m.unidad} de `:'';
+    return `🚚 ${cant}${m.material||'material'}${m.cliente?' → '+m.cliente:''}`;
+  }
+  if(m.tipo==='gasto') return `⛽ ${m.concepto||'Gasto'}`;
+  return `🔧 ${m.concepto||'Compostura'}${m.taller?' · '+m.taller:''}`;
+}
+function renderFletes(){
+  const dias=[...Array(7)].map((_,i)=>sumarDias(semLunes,i));
+  const fin=dias[6], hoyS=hoy(), dl=aFecha(semLunes), df=aFecha(fin);
+  $('sem-label').textContent= dl.getMonth()===df.getMonth()
+    ? `${dl.getDate()} al ${df.getDate()} de ${MESES[df.getMonth()]} ${df.getFullYear()}`
+    : `${fechaCorta(semLunes)} al ${fechaCorta(fin)} ${df.getFullYear()}`;
+  const semana=data.fletes.filter(m=>m.fecha>=semLunes && m.fecha<=fin);
+  const s=sumar(semana);
+  $('sem-kpis').innerHTML=
+    kpiHtml('Viajes',s.viajes)+kpiHtml('Cobrado / vendido',fmtC(s.ingreso),'pos')+
+    kpiHtml('Compra de material',fmtC(s.compra))+kpiHtml('Gastos',fmtC(s.gasto))+
+    kpiHtml('Composturas',fmtC(s.rep))+kpiHtml('Ganancia de la semana',fmtC(s.neto),sig(s.neto));
+  $('sem-dias').innerHTML=dias.map(f=>{
+    const del=semana.filter(m=>m.fecha===f), t=sumar(del), d=aFecha(f);
+    const det=del.length?`${t.viajes?t.viajes+' viaje(s) · ':''}cobrado ${fmtC(t.ingreso)}`:'Sin movimientos';
+    return `<button class="dia${f===hoyS?' hoy':''}${f===diaSel?' sel':''}${del.length?'':' vacio'}" data-dia="${f}" aria-pressed="${f===diaSel}">
+      <span><span class="d1">${DIAS[d.getDay()]} ${d.getDate()}</span><br><span class="d2">${det}</span></span>
+      <span class="monto ${del.length?sig(t.neto):''}">${del.length?fmtC(t.neto):'—'}</span>
+    </button>`;
+  }).join('');
+  const ref=aFecha(sumarDias(semLunes,3));
+  const pref=`${ref.getFullYear()}-${String(ref.getMonth()+1).padStart(2,'0')}-`;
+  const sm=sumar(data.fletes.filter(m=>m.fecha.startsWith(pref)));
+  $('mes-resumen').innerHTML=`<strong>Mes de ${MESES[ref.getMonth()]} ${ref.getFullYear()}:</strong> ${sm.viajes} viaje(s) · cobrado ${fmtC(sm.ingreso)} · material ${fmtC(sm.compra)} · gastos ${fmtC(sm.gasto)} · composturas ${fmtC(sm.rep)} · <strong class="${sig(sm.neto)}">ganancia ${fmtC(sm.neto)}</strong>`;
+  const sel=diaSel && diaSel>=semLunes && diaSel<=fin ? diaSel : null;
+  const lista=(sel?semana.filter(m=>m.fecha===sel):semana).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
+  $('mov-titulo').textContent= sel ? `Movimientos del ${DIAS[aFecha(sel).getDay()].toLowerCase()} ${fechaCorta(sel)}` : 'Movimientos de la semana';
+  $('mov-lista').innerHTML=(sel?`<button class="btn btn-sec btn-small" id="ver-semana" style="margin-bottom:10px">Ver toda la semana</button>`:'')
+    +(lista.length?lista.map(m=>{
+      const t=tot(m);
+      let det='';
+      if(m.tipo==='viaje') det=`Cobrado ${fmtC(t.ingreso)} · Material ${fmtC(t.compra)} · Gastos ${fmtC(t.gasto)}`
+        +(t.gasto?` <span class="det">(diésel ${fmtC(C(m.combustible))}, casetas ${fmtC(C(m.casetas))}, ayudante ${fmtC(C(m.ayudante))}, otros ${fmtC(C(m.otros))})</span>`:'');
+      return `<div class="hist-item">
+        <div class="mov-head"><strong>${esc(tituloMov(m))}</strong>
+          <strong class="${sig(t.neto)}" style="white-space:nowrap">${fmtC(t.neto)}</strong></div>
+        <div class="det">📅 ${DIAS[aFecha(m.fecha).getDay()]} ${fechaBonita(m.fecha)}${det?' · '+det:''}</div>
+        ${m.nota?`<div class="det">📝 ${esc(m.nota)}</div>`:''}
+        <button class="btn btn-danger btn-small" style="margin-top:8px" data-borrar-mov="${esc(m.id)}" aria-label="Borrar movimiento del ${fechaBonita(m.fecha)}">Borrar</button>
+      </div>`;
+    }).join(''):'<p class="empty">No hay movimientos anotados aquí.</p>');
+}
+
+/* =================== TARJETA =================== */
+const CAMPOS=['nombre','duenio','servicios','telefono','direccion','lema'];
+function dibujar(cv,disId,escala){
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(escala,0,0,escala,0,0); ctx.clearRect(0,0,W,H);
+  const dz=DISENOS.find(x=>x.id===disId)||DISENOS[0];
+  ctx.save(); dz.draw(ctx,data.tarjeta,data.tarjeta.color); ctx.restore();
+}
+let pendiente=false;
+function redibujar(){
+  if(pendiente) return; pendiente=true;
+  requestAnimationFrame(()=>{
+    pendiente=false;
+    dibujar($('card-canvas'),data.tarjeta.diseno,1);
+    $('card-canvas').setAttribute('aria-label',`Vista previa de la tarjeta: ${data.tarjeta.nombre}, ${data.tarjeta.telefono}`);
+    document.querySelectorAll('.design-opt').forEach(b=>{ const on=b.dataset.id===data.tarjeta.diseno; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+    document.querySelectorAll('.sw[data-color]').forEach(s=>s.classList.toggle('active',s.dataset.color.toLowerCase()===data.tarjeta.color.toLowerCase()));
+    $('sw-libre').value=data.tarjeta.color;
+    clearTimeout(miniT); miniT=setTimeout(miniaturas,350);   // miniaturas al dejar de escribir
+  });
+}
+let miniT;
+function miniaturas(){
+  if(!$('tab-tarjeta').classList.contains('active')) return;   // solo si se ven
+  document.querySelectorAll('.design-opt').forEach(b=>dibujar(b.querySelector('canvas'),b.dataset.id,0.4));
+}
+function construirTarjetaUI(){
+  $('designs').innerHTML=DISENOS.map(dz=>`<button class="design-opt" data-id="${dz.id}"><canvas width="420" height="240" aria-hidden="true"></canvas>${dz.nombre}</button>`).join('');
+  $('swatches').innerHTML=COLORES.map(c=>`<button class="sw" data-color="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')
+    +`<input type="color" id="sw-libre" class="sw-custom" aria-label="Color libre">`;
+  $('designs').addEventListener('click',e=>{ const b=e.target.closest('.design-opt'); if(!b) return; data.tarjeta.diseno=b.dataset.id; guardar(); redibujar(); });
+  $('swatches').addEventListener('click',e=>{ const s=e.target.closest('.sw[data-color]'); if(!s) return; data.tarjeta.color=s.dataset.color; guardar(); redibujar(); });
+  $('sw-libre').addEventListener('input',e=>{ if(/^#[0-9a-f]{6}$/i.test(e.target.value)){ data.tarjeta.color=e.target.value; guardarLuego(); redibujar(); } });
+  CAMPOS.forEach(k=>$('t-'+k).addEventListener('input',e=>{ data.tarjeta[k]=txt(e.target.value,LIM[k]); guardarLuego(); redibujar(); }));
+}
+function llenarTarjetaForm(){ CAMPOS.forEach(k=>$('t-'+k).value=data.tarjeta[k]||''); }
+/* ---------- Puente con la app Android (WebView nativo) ----------
+   La app Android expone "BarroNativo" con WebViewCompat.addWebMessageListener, solo para el origen local.
+   Mensaje: {accion:'compartir'|'guardar', nombre, mime, titulo, datos(base64)}  →  respuesta {resultado}.
+   En navegador normal no existe y se usa compartir/descargar del navegador. */
+const NATIVO=(typeof window.BarroNativo!=='undefined' && window.BarroNativo && typeof window.BarroNativo.postMessage==='function') ? window.BarroNativo : null;
+let nativoPend=null;
+if(NATIVO){ NATIVO.onmessage=e=>{
+  let r=null; try{ r=JSON.parse(e.data); }catch(x){}
+  if(r && r.accion==='espejo'){ recuperarEspejo(r.json); return; }
+  if(nativoPend){ const f=nativoPend; nativoPend=null; f(r); }
+}; }
+/* si el almacenamiento del WebView viene vacío pero existe la copia privada de la app, se ofrece recuperarla */
+async function recuperarEspejo(j){
+  if(typeof j!=='string'||!j) return;
+  if(data.hornadas.length+data.fletes.length+data.papelera.length>0) return;
+  let nd; try{ nd=normalizar(JSON.parse(j)); }catch(e){ return; }
+  const n=nd.hornadas.length+nd.fletes.length; if(!n) return;
+  if(!await preguntar(`Se encontró una copia interna con ${nd.hornadas.length} hornada(s) y ${nd.fletes.length} movimiento(s). ¿Recuperarla?`,{aceptar:'Recuperar'})) return;
+  data=nd; if(guardar()){ aplicarTodo(true); toast('Datos recuperados'); }
+}
+function blobABase64(blob){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]||''); fr.onerror=rej; fr.readAsDataURL(blob); }); }
+async function viaNativo(accion,blob,nombre,titulo){
+  if(nativoPend) return 'ocupado';
+  const datos=await blobABase64(blob);
+  return new Promise(res=>{
+    const t=setTimeout(()=>{ if(nativoPend){ nativoPend=null; res('error'); } },120000);
+    nativoPend=r=>{ clearTimeout(t); res(r&&typeof r.resultado==='string'?r.resultado:'error'); };
+    NATIVO.postMessage(JSON.stringify({accion,nombre,mime:blob.type,titulo,datos}));
+  });
+}
+/* modo 'compartir' = menú de Android (WhatsApp, Drive…); 'guardar' = elegir carpeta / descargar */
+async function compartirArchivo(blob,nombre,titulo,modo='compartir'){
+  if(NATIVO) return await viaNativo(modo,blob,nombre,titulo);
+  if(modo==='compartir'){
+    try{
+      const file=new File([blob],nombre,{type:blob.type});
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:titulo}); return 'compartido'; }
+    }catch(e){ if(e && e.name==='AbortError') return 'cancelado'; }
+  }
+  // v1.8: en WebView sin puente, visor interno de iPhone o app instalada de iOS la descarga
+  // puede no hacer nada SIN dar error; ahí no se intenta y se usa el plan B (ver imagen / copiar texto)
+  if(DESCARGA_DUDOSA) return 'sinDescarga';
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=nombre; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  return 'descargado';
+}
+/* ---------- v1.8: exportar sin depender de funciones del navegador ----------
+   Plan B que funciona en cualquier navegador o WebView: la imagen se muestra como data: (permitido por la CSP)
+   para guardarla con el dedo, y el respaldo se muestra como texto para copiarlo y pegarlo. */
+const UA=navigator.userAgent||'';
+const ES_IOS=/iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints>1);
+const DESCARGA_DUDOSA = /; wv\)/.test(UA)                                   // WebView de Android
+  || (ES_IOS && (!/Safari\//.test(UA) || /CriOS|FxiOS|FBAN|FBAV|Instagram|WhatsApp/.test(UA)))   // visores dentro de apps
+  || (ES_IOS && navigator.standalone===true);                               // iOS instalada en pantalla de inicio
+/* PNG con 300 dpi (bloque pHYs) para que la imprenta lo saque a 8.9 × 5.1 cm y no a 37 × 21 cm */
+const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function pngConDpi(blob,dpi){
+  try{
+    const src=new Uint8Array(await blob.arrayBuffer());
+    if(src.length<33 || src[12]!==0x49 || src[13]!==0x48) return blob;     // no es IHDR: se deja igual
+    const ppm=Math.round(dpi/0.0254), ch=new Uint8Array(21), v=new DataView(ch.buffer);
+    v.setUint32(0,9); ch.set([0x70,0x48,0x59,0x73],4);                      // longitud 9 + "pHYs"
+    v.setUint32(8,ppm); v.setUint32(12,ppm); ch[16]=1;                      // px por metro X, Y, unidad = metro
+    v.setUint32(17,crc32(ch.subarray(4,17)));
+    const fin=33;                                                            // firma(8) + IHDR(25)
+    return new Blob([src.subarray(0,fin),ch,src.subarray(fin)],{type:'image/png'});
+  }catch(e){ return blob; }
+}
+function imagenTarjeta(){
+  return new Promise((res,rej)=>{
+    dibujar($('card-canvas'),data.tarjeta.diseno,1);                         // dibujo inmediato, sin esperar al cuadro
+    $('card-canvas').toBlob(b=>{ if(!b) return rej(new Error('png')); pngConDpi(b,300).then(res,rej); },'image/png');
+  });
+}
+async function verImagen(blob){
+  const img=new Image(); img.alt='Tarjeta '+data.tarjeta.nombre;
+  img.src='data:image/png;base64,'+await blobABase64(blob);
+  await ventana('Mantén el dedo sobre la imagen y elige "Guardar imagen" o "Descargar imagen". En computadora: clic derecho → "Guardar imagen como".',{soloOk:true,nodo:img});
+}
+async function copiarTexto(ta){
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(ta.value); return true; } }catch(e){}
+  try{ ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length); return document.execCommand('copy'); }catch(e){ return false; }
+}
+async function verRespaldoTexto(json){
+  const caja=document.createElement('div');
+  const b=document.createElement('button'); b.className='btn'; b.textContent='📋 Copiar todo';
+  const ta=document.createElement('textarea'); ta.readOnly=true; ta.value=json; ta.setAttribute('aria-label','Respaldo en texto');
+  caja.append(b,ta);
+  b.addEventListener('click',async()=>{ toast(await copiarTexto(ta)?'Copiado: pégalo en WhatsApp, una nota o un correo':'Mantén el dedo en el texto → Seleccionar todo → Copiar'); });
+  const ok=await ventana('Copia este texto y pégalo en un chat de WhatsApp contigo mismo, en una nota o en un correo. Para recuperarlo: Respaldo → "Pegar respaldo copiado como texto".',
+    {nodo:caja,aceptar:'Ya lo guardé',cancelar:'Cerrar'});
+  if(ok){ data.ultimoRespaldo=new Date().toISOString(); guardar(); infoDatos(); toast('Respaldo marcado como guardado'); }
+}
+function compartirImagen(){
+  imagenTarjeta().then(async blob=>{
+    const r=await compartirArchivo(blob,'tarjeta_'+slug(data.tarjeta.nombre)+'.png',data.tarjeta.nombre,'compartir');
+    if(r==='descargado') toast('Imagen descargada');
+    else if(r==='sinDescarga') await verImagen(blob);
+    else if(r==='ocupado') toast('Espera, hay otro archivo en proceso');
+    else if(r==='error'){ toast('⚠️ No se pudo compartir; te muestro la imagen para guardarla'); await verImagen(blob); }
+  }).catch(()=>toast('No se pudo generar la imagen'));
+}
+
+/* =================== RESPALDO =================== */
+const MAX_RESPALDO=5*1024*1024;   // 5 MB
+function textoRespaldo(){
+  guardar();
+  const out={app:'Barro & Galera', version:VERSION, fecha_respaldo:new Date().toISOString(),
+    hornadas:data.hornadas, fletes:data.fletes, papelera:data.papelera, tarjeta:data.tarjeta, font:data.font, recordatorio:data.recordatorio};
+  return JSON.stringify(out,null,2);
+}
+async function exportarJSON(modo='compartir'){
+  const json=textoRespaldo(), base=`respaldo_barro_galera_${hoy()}`;
+  let r;
+  if(NATIVO) r=await compartirArchivo(new Blob([json],{type:'application/json'}),base+'.json','Respaldo Barro & Galera',modo);
+  else {
+    // en navegador de celular se comparte como .txt (WhatsApp/Drive lo aceptan); al guardar se descarga .json
+    const txtOK=modo==='compartir' && !!(navigator.canShare && (()=>{ try{ return navigator.canShare({files:[new File(['x'],'a.txt',{type:'text/plain'})]}); }catch(e){ return false; } })());
+    r= txtOK ? await compartirArchivo(new Blob([json],{type:'text/plain'}),base+'.txt','Respaldo Barro & Galera','compartir')
+             : await compartirArchivo(new Blob([json],{type:'application/json'}),base+'.json','Respaldo Barro & Galera','guardar');
+  }
+  if(['compartido','descargado','guardado'].includes(r)){
+    data.ultimoRespaldo=new Date().toISOString(); guardar(); infoDatos();
+    toast(r==='compartido'?'Respaldo listo: elige WhatsApp, correo o Drive':r==='guardado'?'Respaldo guardado':'Respaldo descargado');
+  } else if(r==='sinDescarga') await verRespaldoTexto(json);      // v1.8: no se marca como hecho hasta que el usuario confirme
+  else if(r==='ocupado') toast('Espera, hay otro archivo en proceso');
+  else if(r==='error'){ toast('⚠️ No se pudo crear el archivo; cópialo como texto'); await verRespaldoTexto(json); }
+}
+function importarJSON(ev){
+  const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+  if(f.size>MAX_RESPALDO){ avisar('El archivo es demasiado grande para ser un respaldo de Barro & Galera (máximo 5 MB).'); return; }
+  const r=new FileReader();
+  r.onerror=()=>avisar('No se pudo leer el archivo.');
+  r.onload=()=>procesarRespaldo(String(r.result));
+  r.readAsText(f);
+}
+async function pegarRespaldo(){
+  const t=await ventana('Pega aquí el texto del respaldo (mantén el dedo en el cuadro → Pegar).',{area:true,aceptar:'Revisar respaldo'});
+  if(t===null) return;
+  if(!t.trim()){ toast('El cuadro está vacío'); return; }
+  if(t.length>MAX_RESPALDO){ avisar('El texto es demasiado grande para ser un respaldo (máximo 5 MB).'); return; }
+  procesarRespaldo(t);
+}
+/* v1.8: misma revisión para archivo o texto pegado. WhatsApp puede agregar texto antes/después: se toma de la primera { a la última } */
+async function procesarRespaldo(texto){
+  {
+    let o, nd, avisos=[];
+    let s=String(texto).replace(/^﻿/,'');
+    const a=s.indexOf('{'), z=s.lastIndexOf('}'); if(a>0 && z>a) s=s.slice(a,z+1);
+    try{ o=JSON.parse(s); }catch(e){ avisar('El archivo o texto no es un respaldo válido (puede estar incompleto: cópialo completo).'); return; }
+    if(!o || typeof o!=='object' || Array.isArray(o) || !(Array.isArray(o.hornadas)||Array.isArray(o.fletes)||o.tarjeta||typeof o.galera==='string')){
+      avisar('El archivo no parece un respaldo de Barro & Galera.'); return;
+    }
+    nd=normalizar(o,avisos);
+    let msg=`El respaldo trae ${nd.hornadas.length} hornada(s), ${nd.fletes.length} movimiento(s) de fletes y la tarjeta "${nd.tarjeta.nombre}".`;
+    if(avisos.length) msg+=`\n\nSe corrigieron ${avisos.length} dato(s):\n• `+avisos.slice(0,8).join('\n• ')+(avisos.length>8?`\n• … y ${avisos.length-8} más`:'');
+    msg+='\n\n¿Reemplazar los datos actuales?';
+    if(!await preguntar(msg,{aceptar:'Reemplazar',peligro:true})) return;
+    const prev=data; data=nd;
+    firmaPrevia=firmaRegistros();
+    if(!guardar()){ data=prev; firmaPrevia=firmaRegistros(); avisar('No cupo el respaldo en este teléfono; no se cargó y tus datos anteriores siguen igual.'); return; }
+    aplicarTodo(true); toast('Respaldo cargado');
+  }
+}
+async function borrarTodo(){
+  const n=data.hornadas.length+data.fletes.length;
+  if(!n){ toast('No hay hornadas ni fletes que borrar'); return; }
+  if(!await preguntar(`¿Mandar a la papelera TODAS las hornadas y fletes (${n} registros)?\nPodrás restaurarlos desde la papelera.`,{aceptar:'Sí, a la papelera',peligro:true})) return;
+  data.hornadas.forEach(h=>aPapelera('hornada',h)); data.fletes.forEach(m=>aPapelera('flete',m));
+  data.hornadas=[]; data.fletes=[]; guardar(); aplicarTodo(true); toast('Todo se envió a la papelera');
+}
+
+/* =================== GENERAL =================== */
+function setFontSize(size){
+  document.body.className='font-'+size;
+  document.querySelectorAll('.font-btn').forEach(b=>{ const on=b.dataset.size===size; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+  data.font=size; guardar();
+}
+function switchTab(id){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.toggle('active',t.id===id));
+  document.querySelectorAll('.nav-btn').forEach(b=>{ const on=b.dataset.tab===id; b.classList.toggle('active',on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  window.scrollTo(0,0);
+  if(id==='tab-tarjeta') redibujar();
+  if(id==='tab-fletes') renderFletes();
+}
+function aplicarTodo(reiniciar=false){
+  if(reiniciar){   // tras borrar todo o cargar respaldo: nada viejo en pantalla
+    $('resultado').style.display='none'; $('res-kpis').innerHTML='';
+    H_CAMPOS.forEach(id=>$(id).value='');
+    [...CAMPOS_VIAJE,'f-monto-g','f-desc','f-taller','f-monto-r','f-nota'].forEach(id=>$(id).value='');
+    diaSel=null; semLunes=lunesDe(hoy()); histMax=30; papMax=30;
+    $('h-fecha').value=$('f-fecha').value=hoy(); setTipo('viaje'); previewViaje();
+  }
+  document.body.className='font-'+data.font;
+  document.querySelectorAll('.font-btn').forEach(b=>{ const on=b.dataset.size===data.font; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+  llenarTarjetaForm(); renderHist(); renderFletes(); renderPapelera(); infoDatos(); redibujar();
+}
+/* si la app queda abierta y pasa la medianoche, la fecha de hoy se actualiza */
+let hoyCarga=hoy();
+function revisarDia(){
+  const h=hoy(); if(h===hoyCarga) return;
+  ['h-fecha','f-fecha'].forEach(id=>{ if($(id).value===hoyCarga) $(id).value=h; });
+  if(semLunes===lunesDe(hoyCarga)) semLunes=lunesDe(h);
+  hoyCarga=h; renderFletes();
+}
+
+/* ---------- arranque: la presentación va primero para que siempre se cierre ---------- */
+iniciarPresentacion();
+document.querySelectorAll('.font-btn').forEach(b=>b.addEventListener('click',()=>setFontSize(b.dataset.size)));
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('btn-guardar-hornada').addEventListener('click',guardarHornada);
+$('btn-solo-calcular').addEventListener('click',soloCalcular);
+$('historial').addEventListener('click',e=>{
+  if(e.target.closest('[data-mas]')){ histMax+=30; renderHist(); return; }
+  const b=e.target.closest('[data-borrar]'); if(b) return borrarHornada(b.dataset.borrar);
+  const v=e.target.closest('[data-vender]'); if(v) actualizarVendidos(v.dataset.vender);
+});
+document.querySelectorAll('#f-tipo .seg-btn').forEach(b=>b.addEventListener('click',()=>{ setTipo(b.dataset.tipo); previewViaje(); }));
+CAMPOS_VIAJE.forEach(id=>$(id).addEventListener('input',previewViaje));
+$('btn-guardar-mov').addEventListener('click',guardarMov);
+$('sem-prev').addEventListener('click',()=>{ semLunes=sumarDias(semLunes,-7); diaSel=null; renderFletes(); });
+$('sem-next').addEventListener('click',()=>{ semLunes=sumarDias(semLunes,7); diaSel=null; renderFletes(); });
+$('sem-hoy').addEventListener('click',()=>{ semLunes=lunesDe(hoy()); diaSel=hoy(); $('f-fecha').value=hoy(); renderFletes(); });
+$('sem-dias').addEventListener('click',e=>{
+  const b=e.target.closest('[data-dia]'); if(!b) return;
+  diaSel = diaSel===b.dataset.dia ? null : b.dataset.dia;
+  if(diaSel) $('f-fecha').value=diaSel;
+  renderFletes();
+});
+$('mov-lista').addEventListener('click',e=>{
+  if(e.target.id==='ver-semana'){ diaSel=null; renderFletes(); return; }
+  const b=e.target.closest('[data-borrar-mov]'); if(b) borrarMov(b.dataset.borrarMov);
+});
+$('btn-compartir').addEventListener('click',compartirImagen);
+$('btn-exportar').addEventListener('click',()=>exportarJSON('compartir'));
+$('btn-guardar-resp').addEventListener('click',()=>exportarJSON('guardar'));
+$('sel-recordatorio').addEventListener('change',e=>{ const v=+e.target.value; if(v===30||v===60){ data.recordatorio=v; guardar(); renderAvisoRespaldo(); toast(`Te recordaré cada ${v} días`); } });
+$('aviso-respaldo').addEventListener('click',e=>{ if(e.target.closest('[data-ir-respaldo]')) switchTab('tab-datos'); });
+$('papelera').addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.restaurar) return restaurar(t.dataset.restaurar);
+  if(t.dataset.eliminar) return eliminarDefinitivo(t.dataset.eliminar);
+  if('restaurarTodo' in t.dataset) return restaurarTodo();
+  if('vaciar' in t.dataset) return vaciarPapelera();
+  if('papMas' in t.dataset){ papMax+=30; renderPapelera(); }
+});
+$('btn-importar').addEventListener('click',()=>$('file-import').click());
+$('file-import').addEventListener('change',importarJSON);
+$('btn-borrar-todo').addEventListener('click',borrarTodo);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) guardar(); else revisarDia(); });
+window.addEventListener('storage',e=>{   // otra pestaña/ventana guardó: recargar para no pisar sus datos
+  if(e.key!==KEY && e.key!==null) return;
+  clearTimeout(saveT);
+  try{ data=e.newValue?normalizar(JSON.parse(e.newValue)):plantilla(); }catch(_){ return; }
+  firmaPrevia=firmaRegistros();   // v1.8: evita marcar un "cambio nuevo" falso
+  aplicarTodo(true); toast('Datos actualizados desde otra ventana');
+});
+window.addEventListener('pagehide',()=>{ if(saveT) guardar(); });
+setInterval(revisarDia,60000);   // v1.8: también si la app se queda abierta en pantalla
+$('btn-ver-imagen').addEventListener('click',()=>imagenTarjeta().then(verImagen).catch(()=>toast('No se pudo generar la imagen')));
+$('btn-copiar-resp').addEventListener('click',()=>verRespaldoTexto(textoRespaldo()));
+$('btn-pegar-resp').addEventListener('click',pegarRespaldo);
+
+$('h-fecha').value=hoy();
+$('f-fecha').value=hoy();
+setTipo('viaje');
+try{ ponerIconos(); }catch(e){}
+construirTarjetaUI();
+aplicarTodo();
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+if(datosDanados) avisar('⚠️ Los datos guardados estaban dañados. Se apartó una copia sin borrarla y la app empezó vacía. Carga tu último respaldo desde la pestaña Respaldo.');
+else if(NATIVO && !(data.hornadas.length+data.fletes.length+data.papelera.length)) { try{ NATIVO.postMessage(JSON.stringify({accion:'leerEspejo'})); }catch(e){} }
+</script>
+</body>
+</html>

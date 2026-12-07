@@ -1,0 +1,10 @@
+# Cabeceras de seguridad para Cloudflare Pages (este archivo no se sirve al público).
+# Barro & Galera trae su propia CSP estricta; aquí se repite como cabecera, solo para su carpeta.
+# IMPORTANTE: si cambias el <script> de barro-y-galera/index.html, el hash 'sha256-...' cambia y hay que actualizarlo aquí y en su <meta>.
+/barro-y-galera/*
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-gcWyhsSr6c9VPUB/NtqsVhn4aHVQOaszCEamc+BI9Mo='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
